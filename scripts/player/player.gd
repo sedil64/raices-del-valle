@@ -4,8 +4,10 @@ extends CharacterBody3D
 
 const HERRAMIENTAS: Array[StringName] = [&"azada", &"semillas", &"regadera"]
 const NOMBRES := {&"azada": "Azada", &"semillas": "Semillas de nabo lunar", &"regadera": "Regadera"}
+const ANIMACION := {&"azada": &"swing", &"semillas": &"plant", &"regadera": &"water"}
 
 @export var velocidad := 4.0
+@export var velocidad_correr := 6.5
 @export var alcance := 0.85
 @export var granja: FarmGrid
 @export var camara_rig: Node3D
@@ -14,6 +16,7 @@ var indice_herramienta := 0
 var mirando := Vector3.BACK
 
 @onready var modelo: Node3D = $Modelo
+@onready var personaje: PersonajeModular = $Modelo/Personaje
 var _marcador: MeshInstance3D
 
 
@@ -27,11 +30,19 @@ func _physics_process(delta: float) -> void:
 	var dir := Vector3(entrada.x, 0.0, entrada.y)
 	if camara_rig:
 		dir = dir.rotated(Vector3.UP, camara_rig.rotation.y)
+	# Mientras dura una acción (cavar, regar...) el personaje no se mueve.
+	if personaje.ocupado():
+		dir = Vector3.ZERO
+	var corriendo := Input.is_key_pressed(KEY_SHIFT)
+	var rapidez := velocidad_correr if corriendo else velocidad
 	if dir.length() > 0.05:
 		mirando = dir.normalized()
 		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(mirando.x, mirando.z), 1.0 - exp(-14.0 * delta))
-	velocity.x = dir.x * velocidad
-	velocity.z = dir.z * velocidad
+		personaje.reproducir(&"run" if corriendo else &"walk", dir.length())
+	else:
+		personaje.reproducir(&"idle")
+	velocity.x = dir.x * rapidez
+	velocity.z = dir.z * rapidez
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
 	_actualizar_marcador()
@@ -63,11 +74,10 @@ func herramienta_actual() -> StringName:
 
 
 func _usar() -> void:
+	if personaje.ocupado():
+		return
+	personaje.hacer(ANIMACION[herramienta_actual()])
 	_avisar(granja.usar_herramienta(celda_objetivo(), herramienta_actual()))
-	# Pequeño "golpe" del modelo hasta que haya animaciones.
-	var t := create_tween()
-	t.tween_property(modelo, "scale", Vector3(1.1, 0.85, 1.1), 0.06)
-	t.tween_property(modelo, "scale", Vector3.ONE, 0.1)
 
 
 func _elegir(i: int) -> void:

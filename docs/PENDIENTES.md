@@ -114,20 +114,9 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Área:** Arte
 - **Hito:** M2
 - **Pregunta:** ¿Cuántas opciones hay en el MVP?
-- **Propuesta:** 2 tipos de cuerpo, 6 tonos de piel, 6 peinados, 8 colores de pelo, 4 de ojos y 3 conjuntos de ropa.
-- **Impacto:** Modelado (piezas intercambiables) y guardado.
-
-### P-013 · Personaje base con Tripo
-- **Estado:** 🔵 Propuesta lista para revisar
-- **Área:** Arte
-- **Hito:** M2 (el prototipo del M0 usa una cápsula)
-- **Pregunta:** ¿Cómo se hace el personaje reutilizable?
-- **Opciones:**
-  - A) 2 cuerpos base de Tripo (masc. y fem.) + limpieza en Blender + piezas intercambiables (pelo, ropa y accesorios) + colores por material
-  - B) Un modelo de Tripo distinto por personaje (más rápido al principio, pero sin personalización y con un rig distinto en cada uno)
-- **Propuesta:** A. Detalle en [`PIPELINE_PERSONAJES.md`](PIPELINE_PERSONAJES.md). Los mismos cuerpos sirven para los NPCs.
-- **Por decidir:** ¿generas tú en tripo3d.ai o lo hago yo desde Blender (necesita Blender abierto con el addon actualizado)? ¿Hacemos primero una imagen de concepto?
-- **Impacto:** `Player/Modelo`, futuro recurso `AparienciaPersonaje` y los NPCs.
+- **Ya hecho (D-008):** 2 cuerpos, 6 peinados, 3 prendas más la ropa básica, 4 accesorios, y colores libres para piel, pelo, ojos, ropa (2 zonas) y calzado. Las paletas sugeridas están en `AparienciaPersonaje`.
+- **Falta:** la pantalla del creador (M2). ¿Colores libres con selector o solo de las paletas? ¿Se elige nombre del personaje y de la granja?
+- **Impacto:** UI del creador y guardado.
 
 ---
 
@@ -168,3 +157,9 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Fecha:** 2026-12-20
 - **Decisión:** Repo privado en GitHub `sedil64/raices-del-valle`, con commits directos a `main`.
 - **Reflejado en:** —
+
+### D-008 · Personajes modulares generados por código (antes P-013)
+- **Fecha:** 2026-12-20
+- **Decisión:** Adaptar el generador de aldeanos de Sky Explorer en lugar de usar modelos de Tripo: 2 cuerpos con el mismo esqueleto, piezas sueltas de pelo, ropa y accesorios, y colores por zona. Sirve también para los NPCs. Tripo queda para los personajes especiales.
+- **Motivo:** Los modelos de Tripo vienen fusionados y con textura, así que no se pueden personalizar. El generador ya usaba paleta y estilo chibi, y no gasta créditos.
+- **Reflejado en:** `docs/PIPELINE_PERSONAJES.md`, GDD §5

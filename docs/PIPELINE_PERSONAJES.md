@@ -1,34 +1,44 @@
-# Pipeline de personajes (propuesta)
+# Pipeline de personajes
 
-Objetivo: **2 cuerpos base** (masculino y femenino) que sirvan para el protagonista **y para los NPCs**. La variedad sale de piezas intercambiables y colores, no de modelos nuevos.
+Personajes **modulares y generados por código**, a partir del generador de aldeanos de Sky Explorer. Son chibi, poligonales y **sin texturas**. El mismo sistema sirve para el protagonista y para los NPCs.
 
-## Por qué no basta un modelo de Tripo tal cual
-Tripo entrega **una sola malla fusionada con la textura pintada encima**: el pelo, la ropa y la piel son el mismo objeto, y el color está "horneado" en una imagen (a menudo JPEG, el mismo problema que tuvimos en ZERUQ). Con eso no se puede cambiar el peinado ni el color del pelo. Por eso Tripo se usa como **punto de partida** y en Blender se prepara para la personalización.
+## Regenerar los modelos
+```
+blender -b --python tools/blender/build_personajes.py -- assets/personajes            # todo
+blender -b --python tools/blender/build_personajes.py -- assets/personajes pelo_mono  # solo una pieza
+```
+Después basta con abrir Godot (o `godot --headless --path . --import`) para que reimporte.
 
-## Pasos
+## Qué se genera
 
-1. **Concepto.** Una imagen de referencia chibi (unas 3 cabezas de alto) para cada cuerpo, con el mismo estilo, en **pose A**, **sin pelo** (cabeza lisa) y con ropa base ajustada y simple.
-2. **Tripo** (de imagen a 3D, con la opción low-poly si está disponible). Se generan 2 modelos:
-   - `base_masc` y `base_fem`
-   - Por separado, más adelante: peinados, sombreros y accesorios (cada uno en su propia generación).
-3. **Blender, limpieza:**
-   - Reducir a unos 5–8 mil triángulos por cuerpo.
-   - **Quitar la textura** y pasar a **materiales por zona con colores planos**: `Piel`, `Ojos`, `Pelo`, `Ropa_Principal`, `Ropa_Secundaria`, `Calzado`.
-   - Separar la ropa base en una malla aparte si se puede, para cambiarla después.
-4. **Rig común.** Los dos cuerpos usan **el mismo esqueleto humanoide** (mismos nombres de hueso). En Godot se usa `SkeletonProfileHumanoid` para que **todas las animaciones sirvan para todos**: idle, caminar, correr, usar herramienta, atacar, esquivar y recibir daño (desde Mixamo, que es gratis, o animadas a mano).
-5. **Piezas intercambiables** (cada una es un `.glb` aparte):
-   - **Pelo:** se pesa al hueso de la cabeza. Meta del MVP: 6 peinados.
-   - **Ropa:** se pesa al mismo esqueleto. Meta del MVP: 3 conjuntos.
-   - **Accesorios** (sombrero, gafas, bolso, flor en el pelo): sin rig, se cuelgan con `BoneAttachment3D`.
-6. **Godot.** Un recurso `AparienciaPersonaje` guarda las elecciones (cuerpo, tono de piel, peinado, color de pelo, ojos, ropa y accesorios). El script `aplicar_apariencia()`:
-   - instancia el cuerpo base,
-   - coloca las piezas elegidas,
-   - cambia los colores por material (`surface_material_override`) o con un shader de recoloreo.
-7. **NPCs.** Cada NPC es una `AparienciaPersonaje` más su propio `.tres`. El herrero, la tendera y el resto reutilizan los mismos cuerpos con otro pelo, ropa y colores. Solo los personajes especiales (la forastera y los Numen) tienen un modelo propio.
+| Carpeta | Archivos | Notas |
+|---|---|---|
+| `base/` | `cuerpo_a.glb`, `cuerpo_b.glb` | Cuerpo con ropa básica (camisa, pantalón y zapatos), esqueleto y animaciones. Unos 3.200 triángulos |
+| `pelo/` | `corto`, `despeinado`, `coleta`, `mono`, `melena`, `trenzas` | Valen para los dos cuerpos |
+| `accesorios/` | `sombrero_paja`, `panuelo`, `gafas`, `flor` | Valen para los dos cuerpos |
+| `ropa/` | `peto_*`, `chaleco_*`, `vestido_*` | Prendas que van encima, una versión por cuerpo (`_a`, `_b`) |
 
-## Formato de los archivos
-- Exportar `.glb` **sin texturas** (solo materiales con color). Si hiciera falta textura, en PNG y nunca en JPEG.
-- Carpetas: `assets/personajes/base/`, `assets/personajes/pelo/`, `assets/personajes/ropa/` y `assets/personajes/accesorios/`.
+**Esqueleto común:** `legs` (raíz), `leg.L`/`leg.R`, `body`, `head`, `arm.L`/`arm.R` y `hand.L`/`hand.R`. Las manos sirven para colgar herramientas y armas.
 
-## Mientras tanto
-El prototipo usa una cápsula en el nodo `Player/Modelo`. Cuando llegue el cuerpo base, se cambia ese nodo y el código no se toca.
+**Animaciones:** `idle`, `walk` y `run` (en bucle); `swing` (azada, hacha, pico o ataque vertical), `water`, `plant`, `slash` (ataque horizontal), `hurt` y `wave`.
+
+## Cómo funciona la personalización
+- **Zonas de color.** Cada pieza usa un material fijo (`Palette`, con el color en el vértice) o una zona: `Piel`, `Pelo`, `Ojos`, `Ropa1`, `Ropa2` o `Calzado`. En las zonas el vértice lleva solo un gris de sombreado, y Godot lo multiplica por el color elegido. Así cada zona acepta cualquier color sin generar nada nuevo.
+- **Las cejas usan la zona `Pelo`**, así que cambian con el color del pelo. El peto y el chaleco usan `Ropa2` (como el pantalón) y el vestido usa `Ropa1` (como la camisa).
+- **Piezas rígidas.** Todo está pesado al 100 % a un solo hueso. Cada pieza suelta es un `.glb` con un objeto por hueso, que se llama como el hueso. En Godot se cuelga con `BoneAttachment3D`, sin tener que compartir el skin.
+- La cabeza, el cuello y los hombros están **en el mismo sitio en los dos cuerpos**. Por eso el pelo y los accesorios valen para ambos.
+
+## En Godot
+- `AparienciaPersonaje` (Resource) guarda el cuerpo, los colores, el peinado, la ropa y los accesorios. Incluye `aleatoria()` para generar NPCs o hacer pruebas.
+- `PersonajeModular` (Node3D, también funciona en el editor) monta el personaje y ofrece `reproducir(anim)` para los bucles y `hacer(anim)` para las acciones de una vez. `ocupado()` indica si hay una acción en curso.
+- El protagonista está en `resources/personajes/protagonista.tres` y se usa en `scenes/player.tscn`.
+- Para revisar combinaciones: `godot --path . res://scenes/debug/galeria_personajes.tscn -- anim=swing semilla=5`
+
+## Añadir una pieza nueva
+1. Escribir la función en `build_personajes.py` (por ejemplo `pelo_afro(k)`) y añadirla a `PEINADOS`, `ACCESORIOS` o `ROPAS`.
+2. Usar `Z("Pelo", tono)` y las demás zonas para lo que se pueda personalizar, y `hexc("...")` para los colores fijos.
+3. Añadir su id a la lista correspondiente de `AparienciaPersonaje`.
+4. Regenerar la pieza y revisarla en la galería.
+
+## Personajes especiales
+La forastera, los Numen y los enemigos pueden tener un modelo propio (a mano o con Tripo). Si se usa Tripo: exportar sin texturas JPEG y pasar a la paleta de colores.

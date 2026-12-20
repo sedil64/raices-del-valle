@@ -93,7 +93,7 @@
 - Iluminación por hora del día (DirectionalLight + WorldEnvironment interpolados) y tinte por estación.
 - La Vitalidad se ve: al principio el valle está desaturado y con plantas secas; al restaurarlo gana color y flores.
 - Personajes chibi (unas 3 cabezas de alto).
-- **Protagonista personalizable** al empezar: tipo de cuerpo, tono de piel, peinado y color de pelo, ojos y ropa inicial. La ropa se cambia en el armario de casa y hay prendas nuevas en la tienda. Técnicamente: un esqueleto común con piezas intercambiables (malla por parte) y colores sacados de la textura de paleta.
+- **Protagonista personalizable** al empezar: tipo de cuerpo, tono de piel, peinado y color de pelo, ojos y ropa inicial. La ropa se cambia en el armario de casa y hay prendas nuevas en la tienda. Técnicamente: personajes modulares generados por código en Blender (2 cuerpos con el mismo esqueleto, piezas sueltas y colores por zona). Ver `PIPELINE_PERSONAJES.md`. Los NPCs usan el mismo sistema.
 - Animaciones: idle, caminar, correr, usar herramienta, atacar, esquivar y recibir daño.
 - Audio: un tema por estación (día y noche) y otro para las grutas. SFX suaves; nada estridente.
 

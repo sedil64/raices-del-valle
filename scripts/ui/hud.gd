@@ -16,7 +16,7 @@ func _ready() -> void:
 	_mensaje = _label(Vector2(20, 640), 18)
 	var ayuda := _label(Vector2(20, 80), 13)
 	ayuda.modulate = Color(1, 1, 1, 0.75)
-	ayuda.text = "WASD mover · Clic/J usar · E cosechar · 1-3 / rueda herramienta · Q/R girar cámara · N dormir (debug)"
+	ayuda.text = "WASD mover · Shift correr · Clic/J usar · E cosechar · 1-3 / rueda herramienta · Q/R girar cámara · N dormir (debug)"
 	var barra := HBoxContainer.new()
 	barra.position = Vector2(440, 670)
 	barra.add_theme_constant_override("separation", 12)
