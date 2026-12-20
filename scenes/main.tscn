@@ -1,0 +1,94 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/farm/farm_grid.gd" id="2_granja"]
+[ext_resource type="Resource" path="res://resources/crops/nabo_lunar.tres" id="3_nabo"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="5_camara"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="6_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
+sky_top_color = Color(0.42, 0.62, 0.88, 1)
+sky_horizon_color = Color(0.78, 0.85, 0.9, 1)
+ground_horizon_color = Color(0.78, 0.85, 0.9, 1)
+
+[sub_resource type="Sky" id="cielo"]
+sky_material = SubResource("cielo_mat")
+
+[sub_resource type="Environment" id="entorno"]
+background_mode = 2
+sky = SubResource("cielo")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.7, 0.82, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 0.9
+ssao_enabled = true
+
+[sub_resource type="PlaneMesh" id="malla_suelo"]
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="mat_suelo"]
+albedo_color = Color(0.36, 0.55, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="forma_suelo"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="forma_borde"]
+size = Vector3(40, 3, 1)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Entorno" type="WorldEnvironment" parent="."]
+environment = SubResource("entorno")
+
+[node name="Sol" type="DirectionalLight3D" parent="."]
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Suelo" type="StaticBody3D" parent="."]
+
+[node name="Malla" type="MeshInstance3D" parent="Suelo"]
+mesh = SubResource("malla_suelo")
+surface_material_override/0 = SubResource("mat_suelo")
+
+[node name="Colision" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("forma_suelo")
+
+[node name="BordeN" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -20)
+shape = SubResource("forma_borde")
+
+[node name="BordeS" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 20)
+shape = SubResource("forma_borde")
+
+[node name="BordeE" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20, 1.5, 0)
+shape = SubResource("forma_borde")
+
+[node name="BordeO" type="CollisionShape3D" parent="Suelo"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 1.5, 0)
+shape = SubResource("forma_borde")
+
+[node name="FarmGrid" type="Node3D" parent="."]
+script = ExtResource("2_granja")
+semilla_actual = ExtResource("3_nabo")
+
+[node name="Player" parent="." node_paths=PackedStringArray("granja", "camara_rig") instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+granja = NodePath("../FarmGrid")
+camara_rig = NodePath("../CameraRig")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("objetivo")]
+script = ExtResource("5_camara")
+objetivo = NodePath("../Player")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("6_hud")

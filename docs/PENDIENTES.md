@@ -117,6 +117,18 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Propuesta:** 2 tipos de cuerpo, 6 tonos de piel, 6 peinados, 8 colores de pelo, 4 de ojos y 3 conjuntos de ropa.
 - **Impacto:** Modelado (piezas intercambiables) y guardado.
 
+### P-013 · Personaje base con Tripo
+- **Estado:** 🔵 Propuesta lista para revisar
+- **Área:** Arte
+- **Hito:** M2 (el prototipo del M0 usa una cápsula)
+- **Pregunta:** ¿Cómo se hace el personaje reutilizable?
+- **Opciones:**
+  - A) 2 cuerpos base de Tripo (masc. y fem.) + limpieza en Blender + piezas intercambiables (pelo, ropa y accesorios) + colores por material
+  - B) Un modelo de Tripo distinto por personaje (más rápido al principio, pero sin personalización y con un rig distinto en cada uno)
+- **Propuesta:** A. Detalle en [`PIPELINE_PERSONAJES.md`](PIPELINE_PERSONAJES.md). Los mismos cuerpos sirven para los NPCs.
+- **Por decidir:** ¿generas tú en tripo3d.ai o lo hago yo desde Blender (necesita Blender abierto con el addon actualizado)? ¿Hacemos primero una imagen de concepto?
+- **Impacto:** `Player/Modelo`, futuro recurso `AparienciaPersonaje` y los NPCs.
+
 ---
 
 ## Decisiones tomadas

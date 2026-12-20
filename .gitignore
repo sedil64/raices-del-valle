@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+/build/
+/exports/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
