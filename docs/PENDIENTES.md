@@ -41,17 +41,6 @@ Para mover una ficha a **Decisiones tomadas**:
 
 ## Pendientes
 
-### P-004 · Repositorio remoto
-- **Estado:** 🔴 Bloquea
-- **Área:** Producción
-- **Hito:** M0
-- **Pregunta:** ¿Creamos el repo en GitHub (cuenta sedil64, como ZERUQ) y subimos el proyecto?
-- **Opciones:**
-  - A) Repo privado en GitHub
-  - B) Repo público
-  - C) Solo local por ahora
-- **Propuesta:** A. Así hay copia de seguridad desde el día uno y se mantiene el flujo de commits directos a `main`.
-- **Impacto:** Ninguno en el juego.
 
 ### P-005 · Nombre definitivo del juego y del valle
 - **Estado:** ⏸️ Aplazado
@@ -162,3 +151,8 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Fecha:** 2026-12-19
 - **Decisión:** "Raíces del Valle" queda como título provisional. El nombre definitivo se decide en P-005.
 - **Reflejado en:** GDD (cabecera)
+
+### D-007 · Repositorio remoto (antes P-004)
+- **Fecha:** 2026-12-20
+- **Decisión:** Repo privado en GitHub `sedil64/raices-del-valle`, con commits directos a `main`.
+- **Reflejado en:** —
