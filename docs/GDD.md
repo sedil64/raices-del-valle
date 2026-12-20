@@ -56,7 +56,14 @@
 - **Grutas del Eco:** pisos semi-procedurales (salas prefabricadas combinadas). MVP: 10 pisos y un ascensor cada 5.
 - Minería: romper rocas para sacar piedra, cobre, hierro y cristal de eco. Sirven para mejorar herramientas y fabricar.
 - **Combate de acción ligero:**
-  - Ataque básico con la *vara de purificación* (combo de 3), esquiva con un poco de invulnerabilidad y uso de consumibles.
+  - **Las herramientas también son armas:** con la azada, el hacha o el pico se puede atacar, pero hacen poco daño y gastan más energía. Sirven para salir de un apuro.
+  - **Armas específicas:** son más eficaces y cada tipo tiene su propio estilo:
+    - *Vara de purificación* (arma inicial): combo de 3, alcance medio y equilibrada.
+    - *Espada ligera*: rápida y de poco alcance.
+    - *Martillo de piedra*: lento, golpe en área, rompe armaduras.
+    - *Honda espiritual*: a distancia, con munición fabricable (más adelante).
+  - Las armas se consiguen en el herrero, en cofres de las grutas o como recompensa de un Numen, y se mejoran con minerales. MVP: vara, espada y martillo.
+  - Esquiva con un poco de invulnerabilidad y uso de consumibles.
   - Los enemigos son **Marchitos** (criaturas corruptas). Al derrotarlos se purifican y sueltan materiales.
   - Morir te expulsa de la gruta: pierdes algunos objetos de la mochila (no las herramientas).
 - Enemigos del MVP: babosa de ceniza (cuerpo a cuerpo lento), murciélago gris (vuela y embiste) y gólem de grava (con armadura). Jefe en el piso 10: **el Guardián Hueco**.
@@ -85,7 +92,9 @@
 - Cámara en tres cuartos, fija y con giro de 90° (Q/R). Zoom limitado.
 - Iluminación por hora del día (DirectionalLight + WorldEnvironment interpolados) y tinte por estación.
 - La Vitalidad se ve: al principio el valle está desaturado y con plantas secas; al restaurarlo gana color y flores.
-- Personajes chibi (unas 3 cabezas de alto). Animaciones: idle, caminar, correr, usar herramienta, atacar, esquivar y recibir daño.
+- Personajes chibi (unas 3 cabezas de alto).
+- **Protagonista personalizable** al empezar: tipo de cuerpo, tono de piel, peinado y color de pelo, ojos y ropa inicial. La ropa se cambia en el armario de casa y hay prendas nuevas en la tienda. Técnicamente: un esqueleto común con piezas intercambiables (malla por parte) y colores sacados de la textura de paleta.
+- Animaciones: idle, caminar, correr, usar herramienta, atacar, esquivar y recibir daño.
 - Audio: un tema por estación (día y noche) y otro para las grutas. SFX suaves; nada estridente.
 
 ## 6. Controles (PC)
@@ -116,7 +125,7 @@ El MVP incluye todos los sistemas, así que se recorta en **profundidad** y no e
 |---|---|
 | M0 – Prototipo | Proyecto, personaje moviéndose, cámara y una parcela de granja con labrar, sembrar y regar |
 | M1 – Ciclo del día | TimeManager, dormir, crecimiento de cultivos, energía y guardado |
-| M2 – Economía | Inventario, caja de envío, tienda y HUD |
+| M2 – Economía | Inventario, caja de envío, tienda, HUD y creador de personaje |
 | M3 – Pueblo | 3 NPCs con horario, diálogo, regalos y amistad |
 | M4 – Animales | Gallinero, establo, gallina y vaca |
 | M5 – Grutas | Pisos, minería, combate, 3 enemigos y el jefe |
@@ -124,9 +133,5 @@ El MVP incluye todos los sistemas, así que se recorta en **profundidad** y no e
 | M7 – Numen | Vitalidad, el santuario de Brota, el valle cambiando de aspecto y el festival de primavera |
 | **Vertical slice** | Primavera completa con 6 NPCs y pulido |
 
-## 9. Preguntas abiertas
-- ¿Personaje personalizable (género, pelo, ropa) o protagonista fijo?
-- ¿Romance en versiones futuras?
-- ¿Cooperativo local u online más adelante?
-- ¿Puede la herramienta que tienes en la mano usarse también como arma, o habrá armas separadas?
-- ¿Nombre definitivo del juego y del valle?
+## 9. Pendientes y decisiones
+Se llevan en [`PENDIENTES.md`](PENDIENTES.md).
