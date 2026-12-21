@@ -123,8 +123,8 @@ El MVP incluye todos los sistemas, así que se recorta en **profundidad** y no e
 
 | Hito | Contenido |
 |---|---|
-| M0 – Prototipo | Proyecto, personaje moviéndose, cámara y una parcela de granja con labrar, sembrar y regar |
-| M1 – Ciclo del día | TimeManager, dormir, crecimiento de cultivos, energía y guardado |
+| ✅ M0 – Prototipo | Proyecto, personaje moviéndose, cámara y una parcela de granja con labrar, sembrar y regar |
+| ✅ M1 – Ciclo del día | TimeManager, dormir, crecimiento de cultivos, energía y guardado |
 | M2 – Economía | Inventario, caja de envío, tienda, HUD y creador de personaje |
 | M3 – Pueblo | 3 NPCs con horario, diálogo, regalos y amistad |
 | M4 – Animales | Gallinero, establo, gallina y vaca |

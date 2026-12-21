@@ -118,6 +118,22 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Falta:** la pantalla del creador (M2). ¿Colores libres con selector o solo de las paletas? ¿Se elige nombre del personaje y de la granja?
 - **Impacto:** UI del creador y guardado.
 
+### P-013 · Clima (lluvia que riega sola)
+- **Estado:** 🟡 Abierto
+- **Área:** Diseño / Técnico
+- **Hito:** M2 o M7
+- **Pregunta:** El GDD (§3.1) pide sol, lluvia, tormenta y niebla espiritual. ¿Cuándo lo metemos?
+- **Propuesta:** Lluvia sencilla en el M2 (partículas, cielo gris y riega todas las celdas). Tormenta y niebla espiritual en el M7, junto con los Numen.
+- **Impacto:** TimeManager (clima del día siguiente), DiaNoche y FarmGrid.
+
+### P-014 · Menú principal y varias ranuras de guardado
+- **Estado:** 🟡 Abierto
+- **Área:** Técnico / UI
+- **Hito:** M2 (junto con el creador de personaje)
+- **Pregunta:** Ahora la partida se carga sola y hay una sola ranura. ¿Menú con "Continuar / Nueva partida" y 3 ranuras?
+- **Propuesta:** Sí. El menú lleva al creador de personaje al empezar partida nueva. `SaveManager.ruta` ya permite cambiar de archivo.
+- **Impacto:** Escena de menú y SaveManager.
+
 ---
 
 ## Decisiones tomadas
@@ -163,3 +179,8 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Decisión:** Adaptar el generador de aldeanos de Sky Explorer en lugar de usar modelos de Tripo: 2 cuerpos con el mismo esqueleto, piezas sueltas de pelo, ropa y accesorios, y colores por zona. Sirve también para los NPCs. Tripo queda para los personajes especiales.
 - **Motivo:** Los modelos de Tripo vienen fusionados y con textura, así que no se pueden personalizar. El generador ya usaba paleta y estilo chibi, y no gasta créditos.
 - **Reflejado en:** `docs/PIPELINE_PERSONAJES.md`, GDD §5
+
+### D-009 · Ciclo del día (M1)
+- **Fecha:** 2026-12-20
+- **Decisión:** Día de 6:00 a 2:00 con 45 s reales por hora (unos 15 min por día). Se duerme en la puerta de casa y se guarda al dormir. Desmayarse a las 2:00 cuesta la mitad de la energía y el 10 % del oro (máximo 500 G). Energía de 100: azada 2, regadera 1, sembrar 0.
+- **Reflejado en:** GDD §3.1, §3.2

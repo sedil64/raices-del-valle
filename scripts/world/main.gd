@@ -5,10 +5,15 @@ extends Node3D
 
 
 func _ready() -> void:
-	$Sol.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
 	_decorar()
-	if "demo" in OS.get_cmdline_user_args():
+	var args := OS.get_cmdline_user_args()
+	if "demo" in args:
 		_demo.call_deferred()
+	# Para capturas: godot --path . -- demo hora=19.5
+	for a in args:
+		if a.begins_with("hora="):
+			TimeManager.minutos = int(float(a.trim_prefix("hora=")) * 60)
+			TimeManager.minuto_cambiado.emit(TimeManager.minutos)
 
 
 ## Siembra una fila en cada etapa para revisar los visuales: godot --path . -- demo
@@ -31,6 +36,8 @@ func _decorar() -> void:
 	# Casa provisional al norte de la parcela.
 	_bloque(Vector3(0, 1.25, -7.5), Vector3(5, 2.5, 3.5), Color(0.85, 0.75, 0.6))
 	_bloque(Vector3(0, 3.0, -7.5), Vector3(5.6, 1.0, 4.0), Color(0.6, 0.3, 0.25))
+	_bloque(Vector3(0, 0.9, -5.72), Vector3(1.0, 1.8, 0.1), Color(0.45, 0.28, 0.16))  # puerta
+	_bloque(Vector3(0.35, 0.9, -5.65), Vector3(0.08, 0.08, 0.06), Color(0.85, 0.7, 0.3))  # pomo
 	var colocados := 0
 	while colocados < 40:
 		var p := Vector3(rng.randf_range(-18, 18), 0, rng.randf_range(-18, 18))

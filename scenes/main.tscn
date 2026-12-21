@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="5_camara"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/world/dia_noche.gd" id="7_dianoche"]
+[ext_resource type="Script" path="res://scripts/world/gestor_dia.gd" id="8_gestor"]
+[ext_resource type="Script" path="res://scripts/world/interactuable.gd" id="9_inter"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
 sky_top_color = Color(0.42, 0.62, 0.88, 1)
@@ -92,3 +95,24 @@ current = true
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("6_hud")
+
+[node name="Cama" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.4)
+script = ExtResource("9_inter")
+texto = "Entrar a casa y dormir"
+radio = 1.5
+
+[node name="PuntoDespertar" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.6)
+
+[node name="DiaNoche" type="Node" parent="." node_paths=PackedStringArray("sol", "entorno")]
+script = ExtResource("7_dianoche")
+sol = NodePath("../Sol")
+entorno = NodePath("../Entorno")
+
+[node name="GestorDia" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud", "cama", "punto_despertar")]
+script = ExtResource("8_gestor")
+jugador = NodePath("../Player")
+hud = NodePath("../HUD")
+cama = NodePath("../Cama")
+punto_despertar = NodePath("../PuntoDespertar")

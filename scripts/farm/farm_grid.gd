@@ -22,6 +22,7 @@ var _mat_zona := _mat(Color(0.33, 0.47, 0.22))
 
 
 func _ready() -> void:
+	add_to_group("guardable")
 	TimeManager.nuevo_dia.connect(_on_nuevo_dia)
 	_dibujar_zona()
 
@@ -111,6 +112,37 @@ func _on_nuevo_dia(_dia: int) -> void:
 				c.etapa += 1
 				c.dias = 0
 		c.regada = false
+		_actualizar_visual(celda)
+
+
+# --- Guardado ------------------------------------------------------------------
+
+func guardar_estado() -> Dictionary:
+	var lista := []
+	for celda: Vector2i in celdas:
+		var c: Dictionary = celdas[celda]
+		var cultivo: CropData = c.cultivo
+		lista.append({
+			"x": celda.x, "y": celda.y, "regada": c.regada,
+			"cultivo": cultivo.resource_path if cultivo else "",
+			"etapa": c.etapa, "dias": c.dias,
+		})
+	return {"celdas": lista}
+
+
+func cargar_estado(d: Dictionary) -> void:
+	for celda in celdas.keys():
+		celdas.erase(celda)
+		_actualizar_visual(celda)
+	for e: Dictionary in d.get("celdas", []):
+		var celda := Vector2i(int(e.x), int(e.y))
+		var ruta: String = e.get("cultivo", "")
+		celdas[celda] = {
+			"regada": bool(e.get("regada", false)),
+			"cultivo": load(ruta) as CropData if ruta != "" else null,
+			"etapa": int(e.get("etapa", 0)),
+			"dias": int(e.get("dias", 0)),
+		}
 		_actualizar_visual(celda)
 
 

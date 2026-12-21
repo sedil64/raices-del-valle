@@ -5,6 +5,8 @@ extends CharacterBody3D
 const HERRAMIENTAS: Array[StringName] = [&"azada", &"semillas", &"regadera"]
 const NOMBRES := {&"azada": "Azada", &"semillas": "Semillas de nabo lunar", &"regadera": "Regadera"}
 const ANIMACION := {&"azada": &"swing", &"semillas": &"plant", &"regadera": &"water"}
+## Energía que gasta cada uso de herramienta.
+const COSTE := {&"azada": 2.0, &"semillas": 0.0, &"regadera": 1.0}
 
 @export var velocidad := 4.0
 @export var velocidad_correr := 6.5
@@ -14,6 +16,9 @@ const ANIMACION := {&"azada": &"swing", &"semillas": &"plant", &"regadera": &"wa
 
 var indice_herramienta := 0
 var mirando := Vector3.BACK
+## Si está bloqueado (diálogos, dormir) no se mueve ni responde a los controles.
+var bloqueado := false
+var _indicacion := ""
 
 @onready var modelo: Node3D = $Modelo
 @onready var personaje: PersonajeModular = $Modelo/Personaje
@@ -31,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	if camara_rig:
 		dir = dir.rotated(Vector3.UP, camara_rig.rotation.y)
 	# Mientras dura una acción (cavar, regar...) el personaje no se mueve.
-	if personaje.ocupado():
+	if personaje.ocupado() or bloqueado:
 		dir = Vector3.ZERO
 	var corriendo := Input.is_key_pressed(KEY_SHIFT)
 	var rapidez := velocidad_correr if corriendo else velocidad
@@ -46,19 +51,26 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
 	_actualizar_marcador()
+	_actualizar_indicacion()
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	if bloqueado:
+		return
 	if evento.is_action_pressed("usar"):
 		_usar()
 	elif evento.is_action_pressed("interactuar"):
-		_avisar(granja.interactuar(celda_objetivo()))
+		var obj := interactuable_cercano()
+		if obj:
+			obj.interactuar(self)
+		else:
+			_avisar(granja.interactuar(celda_objetivo()))
 	elif evento.is_action_pressed("herramienta_sig"):
 		_elegir((indice_herramienta + 1) % HERRAMIENTAS.size())
 	elif evento.is_action_pressed("herramienta_ant"):
 		_elegir((indice_herramienta - 1 + HERRAMIENTAS.size()) % HERRAMIENTAS.size())
 	elif evento.is_action_pressed("dormir_debug"):
-		TimeManager.dormir()
+		EventBus.dormir_pedido.emit(false)
 	else:
 		for i in HERRAMIENTAS.size():
 			if evento.is_action_pressed("herramienta_%d" % (i + 1)):
@@ -69,12 +81,34 @@ func celda_objetivo() -> Vector2i:
 	return granja.celda_desde_pos(global_position + mirando * alcance)
 
 
+## El Interactuable más cercano que esté a su alcance y más o menos delante.
+func interactuable_cercano() -> Interactuable:
+	var mejor: Interactuable = null
+	var mejor_dist := INF
+	for n in get_tree().get_nodes_in_group("interactuable"):
+		var obj := n as Interactuable
+		var hacia := obj.global_position - global_position
+		hacia.y = 0.0
+		var dist := hacia.length()
+		if dist > obj.radio or dist >= mejor_dist:
+			continue
+		if dist > 0.4 and hacia.normalized().dot(mirando) < 0.2:
+			continue
+		mejor = obj
+		mejor_dist = dist
+	return mejor
+
+
 func herramienta_actual() -> StringName:
 	return HERRAMIENTAS[indice_herramienta]
 
 
 func _usar() -> void:
 	if personaje.ocupado():
+		return
+	var coste: float = COSTE[herramienta_actual()]
+	if coste > 0.0 and not EstadoJugador.gastar(coste):
+		_avisar("Estás agotado. Deberías irte a dormir.")
 		return
 	personaje.hacer(ANIMACION[herramienta_actual()])
 	_avisar(granja.usar_herramienta(celda_objetivo(), herramienta_actual()))
@@ -92,6 +126,26 @@ func _anunciar_herramienta() -> void:
 func _avisar(texto: String) -> void:
 	if texto != "":
 		EventBus.mensaje.emit(texto)
+
+
+func _actualizar_indicacion() -> void:
+	var obj := interactuable_cercano() if not bloqueado else null
+	var texto := ""
+	if obj:
+		texto = "E: %s" % obj.texto
+	elif granja.esta_madura(celda_objetivo()):
+		texto = "E: Cosechar"
+	if texto != _indicacion:
+		_indicacion = texto
+		EventBus.indicacion.emit(texto)
+
+
+## Coloca al jugador (al despertar o al cargar) mirando hacia `direccion`.
+func colocar(pos: Vector3, direccion := Vector3.BACK) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	mirando = direccion.normalized()
+	modelo.rotation.y = atan2(mirando.x, mirando.z)
 
 
 func _crear_marcador() -> void:

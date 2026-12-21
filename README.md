@@ -9,19 +9,24 @@ Juego de granja y vida tranquila con fantasía de espíritus. 3D low-poly, Godot
 ## Ejecutar
 ```
 godot --path .            # jugar
-godot --path . -- demo    # parcela sembrada en todas las etapas (para revisar los visuales)
-godot --headless --path . -s tests/test_granja.gd   # prueba del ciclo de cultivo
+godot --path . -- nueva   # empezar partida nueva (ignora la guardada)
+godot --path . -- demo hora=18   # parcela sembrada en todas las etapas, a la hora que digas
+godot --headless --path . -s tests/test_granja.gd   # pruebas: cultivo, reloj, energía, guardado y desmayo
 godot --path . res://scenes/debug/galeria_personajes.tscn -- anim=swing   # galería de personajes
 blender -b --python tools/blender/build_personajes.py -- assets/personajes  # regenerar personajes
 ```
 
-## Controles (M0)
-WASD mover · Shift correr · Clic izq. o J usar herramienta · E o clic der. cosechar · 1–3 o rueda cambiar herramienta · Q/R girar cámara · N pasar al día siguiente (temporal, hasta el M1)
+## Controles
+WASD mover · Shift correr · Clic izq. o J usar herramienta · E o clic der. interactuar (cosechar, puerta de casa = dormir) · 1–3 o rueda cambiar herramienta · Q/R girar cámara · N dormir (depuración)
+
+## Partida guardada
+Se guarda **al dormir** en `user://partida.json` (en Linux: `~/.local/share/godot/app_userdata/Raíces del Valle/`) y se carga sola al abrir el juego.
 
 ## Estructura
 ```
 scenes/            escenas (.tscn)
-scripts/autoload/  Controles, EventBus, TimeManager
+scripts/autoload/  Controles, EventBus, TimeManager, EstadoJugador, SaveManager
+scripts/world/     escena principal, GestorDia, DiaNoche, Interactuable
 scripts/farm/      FarmGrid (cuadrícula de cultivo)
 scripts/data/      Resources de datos (CropData, ...)
 resources/crops/   un .tres por cultivo
