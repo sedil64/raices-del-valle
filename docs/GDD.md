@@ -80,7 +80,9 @@
 - Fabricación básica: aspersor, cerca, abono, cebo y comida curativa.
 
 ### 3.10 Inventario
-- Mochila de 12 casillas al principio, ampliable a 24 y 36. Una barra rápida con las 12 primeras.
+- Mochila de 18 casillas (2 filas de 9) al principio, ampliable a 27 y 36. La primera fila es la barra rápida (teclas 1–9).
+- Lo que tienes seleccionado se ve en la mano del personaje. Las semillas se gastan al sembrar y la cosecha va a la mochila (si está llena, no se cosecha).
+- Mientras la mochila está abierta el tiempo se para.
 - Cofres en la granja.
 
 ## 4. Mundo (MVP)

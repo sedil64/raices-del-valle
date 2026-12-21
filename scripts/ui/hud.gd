@@ -4,16 +4,12 @@ extends CanvasLayer
 
 signal respondido(si: bool)
 
-const RANURAS := ["1 Azada", "2 Semillas", "3 Regadera"]
-
 var _dia: Label
 var _hora: Label
 var _oro: Label
-var _herramienta: Label
 var _mensaje: Label
 var _indicacion: Label
 var _energia: ProgressBar
-var _ranuras: Array[Label] = []
 var _tween_mensaje: Tween
 var _dialogo: PanelContainer
 var _dialogo_texto: Label
@@ -25,18 +21,18 @@ func _ready() -> void:
 	_dia = _label(Vector2(20, 16), 22)
 	_hora = _label(Vector2(20, 46), 20)
 	_oro = _label(Vector2(20, 74), 16)
-	_herramienta = _label(Vector2(20, 100), 15)
-	_mensaje = _label(Vector2(20, 600), 18)
-	_indicacion = _label(Vector2(560, 560), 18)
-	var ayuda := _label(Vector2(20, 126), 13)
+	_mensaje = _label(Vector2(20, 560), 18)
+	_indicacion = _label(Vector2(560, 520), 18)
+	var ayuda := _label(Vector2(20, 100), 13)
 	ayuda.modulate = Color(1, 1, 1, 0.7)
-	ayuda.text = "WASD mover · Shift correr · Clic/J usar · E interactuar · 1-3 / rueda herramienta · Q/R cámara · N dormir (debug)"
+	ayuda.text = "WASD mover · Shift correr · Clic/J usar · E interactuar · 1-9 / rueda objeto · Tab mochila · Q/R cámara · N dormir (debug)"
 	_crear_energia()
-	_crear_barra()
+	var inventario_ui: Control = preload("res://scripts/ui/inventario_ui.gd").new()
+	inventario_ui.name = "InventarioUI"
+	add_child(inventario_ui)
 	_crear_dialogo()
 	_crear_fundido()
 
-	EventBus.herramienta_cambiada.connect(_on_herramienta)
 	EventBus.mensaje.connect(mostrar_mensaje)
 	EventBus.indicacion.connect(func(t: String): _indicacion.text = t)
 	EventBus.cultivo_cosechado.connect(func(c: CropData): mostrar_mensaje("+1 %s (%d G)" % [c.nombre, c.precio_venta]))
@@ -123,12 +119,6 @@ func _on_energia(actual: float, maxima: float) -> void:
 	estilo.bg_color = Color("6fcf5a") if f > 0.4 else (Color("e8c547") if f > 0.15 else Color("e05a4a"))
 
 
-func _on_herramienta(indice: int, nombre: String) -> void:
-	_herramienta.text = "En la mano: %s" % nombre
-	for i in _ranuras.size():
-		_ranuras[i].modulate = Color(1, 0.9, 0.4) if i == indice else Color(1, 1, 1, 0.6)
-
-
 func _crear_energia() -> void:
 	var caja := VBoxContainer.new()
 	caja.position = Vector2(1180, 470)
@@ -152,19 +142,6 @@ func _crear_energia() -> void:
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	l.add_theme_constant_override("outline_size", 4)
 	caja.add_child(l)
-
-
-func _crear_barra() -> void:
-	var barra := HBoxContainer.new()
-	barra.position = Vector2(440, 670)
-	barra.add_theme_constant_override("separation", 12)
-	add_child(barra)
-	for texto in RANURAS:
-		var l := Label.new()
-		l.text = "  %s  " % texto
-		l.add_theme_font_size_override("font_size", 16)
-		barra.add_child(l)
-		_ranuras.append(l)
 
 
 func _crear_dialogo() -> void:

@@ -11,3 +11,4 @@ dias_por_etapa = PackedInt32Array(1, 1, 2)
 precio_semilla = 20
 precio_venta = 35
 color_fruto = Color(0.78, 0.82, 1, 1)
+cosecha = &"nabo_lunar"

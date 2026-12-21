@@ -1,12 +1,10 @@
 extends CharacterBody3D
-## Jugador del prototipo: se mueve según la cámara, apunta a la celda de delante y usa herramientas.
-## El aspecto vive en el nodo "Modelo": cuando llegue el personaje definitivo solo se cambia ese nodo.
+## Jugador: se mueve según la cámara, apunta a la celda de delante y usa el objeto seleccionado
+## de la barra rápida (Inventario). Lo que tiene seleccionado se ve en su mano.
 
-const HERRAMIENTAS: Array[StringName] = [&"azada", &"semillas", &"regadera"]
-const NOMBRES := {&"azada": "Azada", &"semillas": "Semillas de nabo lunar", &"regadera": "Regadera"}
-const ANIMACION := {&"azada": &"swing", &"semillas": &"plant", &"regadera": &"water"}
-## Energía que gasta cada uso de herramienta.
-const COSTE := {&"azada": 2.0, &"semillas": 0.0, &"regadera": 1.0}
+## Animación y energía de cada acción de herramienta.
+const ANIMACION := {&"azada": &"swing", &"regadera": &"water", &"sembrar": &"plant"}
+const COSTE := {&"azada": 2.0, &"regadera": 1.0, &"sembrar": 0.0}
 
 @export var velocidad := 4.0
 @export var velocidad_correr := 6.5
@@ -14,9 +12,8 @@ const COSTE := {&"azada": 2.0, &"semillas": 0.0, &"regadera": 1.0}
 @export var granja: FarmGrid
 @export var camara_rig: Node3D
 
-var indice_herramienta := 0
 var mirando := Vector3.BACK
-## Si está bloqueado (diálogos, dormir) no se mueve ni responde a los controles.
+## Si está bloqueado (diálogos, mochila, dormir) no se mueve ni responde a los controles.
 var bloqueado := false
 var _indicacion := ""
 
@@ -27,7 +24,8 @@ var _marcador: MeshInstance3D
 
 func _ready() -> void:
 	_crear_marcador()
-	_anunciar_herramienta.call_deferred()
+	Inventario.seleccion_cambiada.connect(func(_i: int): _actualizar_mano())
+	_actualizar_mano.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -38,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	# Mientras dura una acción (cavar, regar...) el personaje no se mueve.
 	if personaje.ocupado() or bloqueado:
 		dir = Vector3.ZERO
-	var corriendo := Input.is_key_pressed(KEY_SHIFT)
+	var corriendo := Input.is_action_pressed("correr")
 	var rapidez := velocidad_correr if corriendo else velocidad
 	if dir.length() > 0.05:
 		mirando = dir.normalized()
@@ -60,21 +58,17 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("usar"):
 		_usar()
 	elif evento.is_action_pressed("interactuar"):
-		var obj := interactuable_cercano()
-		if obj:
-			obj.interactuar(self)
-		else:
-			_avisar(granja.interactuar(celda_objetivo()))
+		_interactuar()
 	elif evento.is_action_pressed("herramienta_sig"):
-		_elegir((indice_herramienta + 1) % HERRAMIENTAS.size())
+		Inventario.seleccionar((Inventario.seleccionada + 1) % Inventario.COLUMNAS)
 	elif evento.is_action_pressed("herramienta_ant"):
-		_elegir((indice_herramienta - 1 + HERRAMIENTAS.size()) % HERRAMIENTAS.size())
+		Inventario.seleccionar((Inventario.seleccionada - 1 + Inventario.COLUMNAS) % Inventario.COLUMNAS)
 	elif evento.is_action_pressed("dormir_debug"):
 		EventBus.dormir_pedido.emit(false)
 	else:
-		for i in HERRAMIENTAS.size():
+		for i in Inventario.COLUMNAS:
 			if evento.is_action_pressed("herramienta_%d" % (i + 1)):
-				_elegir(i)
+				Inventario.seleccionar(i)
 
 
 func celda_objetivo() -> Vector2i:
@@ -99,34 +93,77 @@ func interactuable_cercano() -> Interactuable:
 	return mejor
 
 
-func herramienta_actual() -> StringName:
-	return HERRAMIENTAS[indice_herramienta]
+## Coloca al jugador (al despertar o al cargar) mirando hacia `direccion`.
+func colocar(pos: Vector3, direccion := Vector3.BACK) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	mirando = direccion.normalized()
+	modelo.rotation.y = atan2(mirando.x, mirando.z)
 
+
+# --- Acciones ---------------------------------------------------------------
 
 func _usar() -> void:
 	if personaje.ocupado():
 		return
-	var coste: float = COSTE[herramienta_actual()]
+	var it := Inventario.item_seleccionado()
+	if it == null:
+		return
+	var celda := celda_objetivo()
+	match it.tipo:
+		ItemData.Tipo.HERRAMIENTA:
+			if not _gastar(it.accion):
+				return
+			personaje.hacer(ANIMACION.get(it.accion, &"swing"))
+			_avisar(granja.usar_herramienta(celda, it.accion))
+		ItemData.Tipo.SEMILLA:
+			var error := granja.puede_sembrar(celda)
+			if error != "":
+				_avisar(error.strip_edges())
+				return
+			personaje.hacer(ANIMACION[&"sembrar"])
+			if granja.sembrar(celda, it.cultivo):
+				Inventario.quitar_de(Inventario.seleccionada, 1)
+		ItemData.Tipo.CULTIVO:
+			_avisar("Podrás venderlo en la caja de envío (próximamente).")
+
+
+func _interactuar() -> void:
+	var obj := interactuable_cercano()
+	if obj:
+		obj.interactuar(self)
+		return
+	var celda := celda_objetivo()
+	var cultivo := granja.cultivo_maduro(celda)
+	if cultivo == null:
+		return
+	if Inventario.espacio_para(cultivo.cosecha) < 1:
+		_avisar("La mochila está llena.")
+		return
+	granja.cosechar(celda)
+	Inventario.agregar(cultivo.cosecha, 1)
+	personaje.hacer(&"plant")
+
+
+func _gastar(accion: StringName) -> bool:
+	var coste: float = COSTE.get(accion, 0.0)
 	if coste > 0.0 and not EstadoJugador.gastar(coste):
 		_avisar("Estás agotado. Deberías irte a dormir.")
-		return
-	personaje.hacer(ANIMACION[herramienta_actual()])
-	_avisar(granja.usar_herramienta(celda_objetivo(), herramienta_actual()))
+		return false
+	return true
 
 
-func _elegir(i: int) -> void:
-	indice_herramienta = i
-	_anunciar_herramienta()
-
-
-func _anunciar_herramienta() -> void:
-	EventBus.herramienta_cambiada.emit(indice_herramienta, NOMBRES[herramienta_actual()])
+func _actualizar_mano() -> void:
+	var it := Inventario.item_seleccionado()
+	personaje.sostener(it.modelo_mano if it else "")
 
 
 func _avisar(texto: String) -> void:
 	if texto != "":
 		EventBus.mensaje.emit(texto)
 
+
+# --- Ayudas visuales --------------------------------------------------------
 
 func _actualizar_indicacion() -> void:
 	var obj := interactuable_cercano() if not bloqueado else null
@@ -138,14 +175,6 @@ func _actualizar_indicacion() -> void:
 	if texto != _indicacion:
 		_indicacion = texto
 		EventBus.indicacion.emit(texto)
-
-
-## Coloca al jugador (al despertar o al cargar) mirando hacia `direccion`.
-func colocar(pos: Vector3, direccion := Vector3.BACK) -> void:
-	global_position = pos
-	velocity = Vector3.ZERO
-	mirando = direccion.normalized()
-	modelo.rotation.y = atan2(mirando.x, mirando.z)
 
 
 func _crear_marcador() -> void:

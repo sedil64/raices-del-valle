@@ -40,5 +40,8 @@ Después basta con abrir Godot (o `godot --headless --path . --import`) para que
 3. Añadir su id a la lista correspondiente de `AparienciaPersonaje`.
 4. Regenerar la pieza y revisarla en la galería.
 
+## Objetos en la mano e iconos
+`tools/blender/build_objetos.py` crea cada objeto con el mismo Kit. Saca un `.glb` en `assets/objetos/`, que es una pieza "hand.R" y se cuelga de la mano con `PersonajeModular.sostener()`, y un icono de 128 px en `assets/iconos/`. Cada objeto se modela con el agarre en el origen y el mango hacia delante. Para añadir uno: la función en `OBJETOS`, regenerar y crear su `resources/items/<id>.tres`.
+
 ## Personajes especiales
 La forastera, los Numen y los enemigos pueden tener un modelo propio (a mano o con Tripo). Si se usa Tripo: exportar sin texturas JPEG y pasar a la paleta de colores.

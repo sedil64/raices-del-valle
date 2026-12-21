@@ -406,23 +406,25 @@ def rig_y_animaciones(mesh: bpy.types.Object) -> bpy.types.Object:
     key(6, {"body": {"rot": (-0.18, 0, 0)}, "head": {"rot": (-0.1, 0, 0)},
             "arm.L": {"rot": (-2.7, 0.15, 0)}, "arm.R": {"rot": (-2.7, -0.15, 0)},
             "leg.L": {"rot": (-0.15, 0, 0)}, "leg.R": {"rot": (0.1, 0, 0)}})
+    # Golpe: los brazos bajan por delante y la mano derecha inclina la herramienta hacia el suelo.
     key(9, {"legs": {"loc": (0, 0, -0.03)}, "body": {"rot": (0.32, 0, 0)}, "head": {"rot": (0.15, 0, 0)},
-            "arm.L": {"rot": (-0.75, 0.2, 0)}, "arm.R": {"rot": (-0.75, -0.2, 0)},
+            "arm.L": {"rot": (-0.5, 0.2, 0)}, "arm.R": {"rot": (-0.5, -0.2, 0)}, "hand.R": {"rot": (0.6, 0, 0)},
             "leg.L": {"rot": (-0.3, 0, 0)}, "leg.R": {"rot": (0.15, 0, 0)}})
     key(12, {"legs": {"loc": (0, 0, -0.03)}, "body": {"rot": (0.3, 0, 0)}, "head": {"rot": (0.12, 0, 0)},
-             "arm.L": {"rot": (-0.8, 0.2, 0)}, "arm.R": {"rot": (-0.8, -0.2, 0)},
+             "arm.L": {"rot": (-0.55, 0.2, 0)}, "arm.R": {"rot": (-0.55, -0.2, 0)}, "hand.R": {"rot": (0.6, 0, 0)},
              "leg.L": {"rot": (-0.3, 0, 0)}, "leg.R": {"rot": (0.15, 0, 0)}})
     key(19, idle(0.0))
 
     # water: regar con la mano derecha. 30 fotogramas.
     accion("water", 30)
     key(1, idle(0.0))
+    # La mano compensa el giro del brazo (+1.1) y además inclina la regadera hacia delante.
     regando = {"body": {"rot": (0.12, 0, 0.1)}, "head": {"rot": (0.25, 0, 0)},
-               "arm.R": {"rot": (-1.2, 0.1, 0)}, "hand.R": {"rot": (0, -0.6, 0)},
+               "arm.R": {"rot": (-1.1, 0.1, 0)}, "hand.R": {"rot": (1.6, 0, 0)},
                "arm.L": {"rot": (0.1, -0.15, 0)}}
     key(7, regando)
     r2 = {k: dict(v) for k, v in regando.items()}
-    r2["hand.R"] = {"rot": (0, -0.9, 0)}
+    r2["hand.R"] = {"rot": (1.85, 0, 0)}
     key(15, r2)
     key(22, regando)
     key(31, idle(0.0))

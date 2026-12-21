@@ -28,6 +28,8 @@ var animaciones: AnimationPlayer
 var _cuerpo: Node3D
 var _materiales: Dictionary = {}  # zona -> StandardMaterial3D
 var _accion := &""
+var _ruta_mano := ""
+var _enganches_mano: Array[Node] = []
 
 
 func _ready() -> void:
@@ -64,7 +66,24 @@ func reconstruir() -> void:
 	for acc in apariencia.accesorios:
 		_colgar("accesorios/%s.glb" % acc)
 	_pintar(_cuerpo)
+	_enganches_mano.clear()
+	if _ruta_mano != "":
+		sostener(_ruta_mano)
 	reproducir(&"idle")
+
+
+## Pone un objeto en la mano (ruta a un .glb de assets/objetos/, "" para dejarla vacía).
+func sostener(ruta: String) -> void:
+	_ruta_mano = ruta
+	for e in _enganches_mano:
+		if is_instance_valid(e):
+			e.queue_free()
+	_enganches_mano.clear()
+	if ruta == "" or esqueleto == null:
+		return
+	_enganches_mano = _colgar(ruta)
+	for e in _enganches_mano:
+		_pintar(e)
 
 
 # --- Animación --------------------------------------------------------------
@@ -102,22 +121,25 @@ func _on_animacion_terminada(nombre: StringName) -> void:
 
 # --- Montaje ----------------------------------------------------------------
 
-## Cuelga cada malla de la pieza del hueso que lleva su nombre.
-func _colgar(ruta: String) -> void:
-	var escena := load(RUTA + ruta) as PackedScene
+## Cuelga cada malla de la pieza del hueso que lleva su nombre. Devuelve los enganches creados.
+## `ruta` es relativa a assets/personajes/ o una ruta res:// completa.
+func _colgar(ruta: String) -> Array[Node]:
+	var creados: Array[Node] = []
+	var escena := load(ruta if ruta.begins_with("res://") else RUTA + ruta) as PackedScene
 	if escena == null or esqueleto == null:
 		push_warning("Pieza no encontrada: %s" % ruta)
-		return
+		return creados
 	var pieza := escena.instantiate()
 	var xf_esqueleto := _transform_relativa(esqueleto, _cuerpo)
 	for malla in _mallas(pieza):
-		var hueso := esqueleto.find_bone(_nombre_hueso(malla.name))
+		var hueso := _buscar_hueso(_nombre_hueso(malla.name))
 		if hueso < 0:
 			push_warning("%s: no hay hueso '%s'" % [ruta, malla.name])
 			continue
 		var enganche := BoneAttachment3D.new()
 		enganche.bone_idx = hueso
 		esqueleto.add_child(enganche)
+		creados.append(enganche)
 		var xf_malla := _transform_relativa(malla, pieza)
 		var reposo := xf_esqueleto * esqueleto.get_bone_global_rest(hueso)
 		malla.owner = null
@@ -125,6 +147,7 @@ func _colgar(ruta: String) -> void:
 		enganche.add_child(malla)
 		malla.transform = reposo.affine_inverse() * xf_malla
 	pieza.free()
+	return creados
 
 
 func _crear_materiales() -> void:
@@ -153,6 +176,15 @@ func _pintar(raiz: Node) -> void:
 
 
 # --- Utilidades -------------------------------------------------------------
+
+## Godot no admite "." en nombres de nodo y lo cambia por "_" ("hand.R" llega como "hand_R").
+func _buscar_hueso(nombre: String) -> int:
+	var i := esqueleto.find_bone(nombre)
+	var corte := nombre.rfind("_")
+	if i < 0 and corte > 0:
+		i = esqueleto.find_bone(nombre.left(corte) + "." + nombre.substr(corte + 1))
+	return i
+
 
 static func _nombre_hueso(nombre_nodo: String) -> String:
 	# Godot puede añadir sufijos al nombre del nodo al importar ("head2", "head_001").

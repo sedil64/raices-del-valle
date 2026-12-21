@@ -29,6 +29,7 @@ func _process(delta: float) -> bool:
 			_probar_reloj()
 			_probar_energia()
 			_probar_guardado()
+			_probar_inventario()
 			_empezar_desmayo()
 			_fase = 1
 		1:
@@ -83,6 +84,7 @@ func _probar_cultivo() -> void:
 	_check(g.usar_herramienta(Vector2i(20, 20), &"azada") != "", "no labra fuera de la zona")
 	g.usar_herramienta(c, &"azada")
 	_check(g.esta_labrada(c), "labra")
+	_check(g.puede_sembrar(Vector2i(1, 0)) != "", "no siembra en tierra sin labrar")
 	g.usar_herramienta(c, &"semillas")
 	var dias: int = g.semilla_actual.dias_hasta_madurar()
 	tm.dormir()
@@ -91,7 +93,7 @@ func _probar_cultivo() -> void:
 		g.usar_herramienta(c, &"regadera")
 		tm.dormir()
 	_check(g.esta_madura(c), "madura tras %d días regados" % dias)
-	_check(g.interactuar(c).begins_with("Cosechaste"), "cosecha")
+	_check(g.cosechar(c) == g.semilla_actual, "cosecha y devuelve el cultivo")
 	_check(g.celdas[c].cultivo == null and g.esta_labrada(c), "queda labrada y vacía")
 
 
@@ -152,6 +154,33 @@ func _probar_guardado() -> void:
 	var c: Dictionary = g.celdas.get(Vector2i(2, 1), {})
 	_check(c.get("cultivo") == crop and c.get("etapa") == 2, "recupera el cultivo y su etapa")
 	_check(g.celdas.get(Vector2i(3, 1), {}).get("regada") == true, "recupera la tierra regada")
+
+
+func _probar_inventario() -> void:
+	print("Inventario")
+	var inv: Node = root.get_node("Inventario")
+	var sm: Node = root.get_node("SaveManager")
+	inv.nueva_partida()
+	_check(inv.contar(&"azada") == 1 and inv.contar(&"semillas_nabo_lunar") == 15, "empieza con azada, regadera y 15 semillas")
+	_check(inv.item_en(0).accion == &"azada" and inv.item_en(2).cultivo != null, "los objetos tienen sus datos")
+	_check(inv.item_en(0).icono != null, "los objetos tienen icono")
+	_check(inv.agregar(&"nabo_lunar", 120) == 0 and inv.contar(&"nabo_lunar") == 120, "apila (99 + 21) en dos casillas")
+	var resto: int = inv.agregar(&"nabo_lunar", 99 * 20)
+	_check(resto > 0, "si la mochila se llena devuelve lo que no cabe")
+	_check(inv.espacio_para(&"azada") == 0, "llena: no cabe nada más")
+	inv.nueva_partida()
+	inv.mover(0, 5)
+	_check(inv.item_en(5).id == &"azada" and inv.item_en(0) == null, "mover a casilla vacía")
+	inv.mover(5, 1)
+	_check(inv.item_en(1).id == &"azada" and inv.item_en(5).id == &"regadera", "intercambiar casillas")
+	inv.agregar(&"nabo_lunar", 3)
+	inv.seleccionar(2)
+	_check(inv.quitar_de(2, 1) == 1 and inv.cantidad_en(2) == 14, "gastar una semilla")
+	sm.guardar()
+	inv.nueva_partida()
+	sm.cargar()
+	_check(inv.item_en(1).id == &"azada" and inv.cantidad_en(2) == 14 and inv.contar(&"nabo_lunar") == 3, "la mochila se guarda y se carga")
+	_check(inv.seleccionada == 2, "recuerda la casilla seleccionada")
 
 
 func _check(cond: bool, nombre: String) -> void:

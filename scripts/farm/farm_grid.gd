@@ -63,15 +63,10 @@ func usar_herramienta(celda: Vector2i, herramienta: StringName) -> String:
 				return ""
 			celdas[celda] = {"regada": false, "cultivo": null, "etapa": 0, "dias": 0}
 		&"semillas":
-			if not esta_labrada(celda):
-				return "Primero hay que labrar."
-			if celdas[celda].cultivo != null:
-				return ""
-			if semilla_actual == null:
-				return "No tienes semillas."
-			celdas[celda].cultivo = semilla_actual
-			celdas[celda].etapa = 0
-			celdas[celda].dias = 0
+			var error := puede_sembrar(celda)
+			if error == "" and semilla_actual:
+				sembrar(celda, semilla_actual)
+			return error
 		&"regadera":
 			if not esta_labrada(celda):
 				return ""
@@ -82,10 +77,33 @@ func usar_herramienta(celda: Vector2i, herramienta: StringName) -> String:
 	return ""
 
 
-## Interactuar con la mano: cosechar si está maduro.
-func interactuar(celda: Vector2i) -> String:
+## "" si se puede sembrar en la celda; si no, el motivo (o " " si no hace falta decir nada).
+func puede_sembrar(celda: Vector2i) -> String:
+	if not esta_labrada(celda):
+		return "Primero hay que labrar."
+	if celdas[celda].cultivo != null:
+		return " "
+	return ""
+
+
+func sembrar(celda: Vector2i, cultivo: CropData) -> bool:
+	if puede_sembrar(celda) != "":
+		return false
+	celdas[celda].cultivo = cultivo
+	celdas[celda].etapa = 0
+	celdas[celda].dias = 0
+	_actualizar_visual(celda)
+	return true
+
+
+func cultivo_maduro(celda: Vector2i) -> CropData:
+	return celdas[celda].cultivo if esta_madura(celda) else null
+
+
+## Cosecha si está maduro y devuelve el cultivo (null si no había nada que cosechar).
+func cosechar(celda: Vector2i) -> CropData:
 	if not esta_madura(celda):
-		return ""
+		return null
 	var c: Dictionary = celdas[celda]
 	var cultivo: CropData = c.cultivo
 	if cultivo.etapa_rebrote >= 0:
@@ -97,7 +115,7 @@ func interactuar(celda: Vector2i) -> String:
 		c.dias = 0
 	_actualizar_visual(celda)
 	EventBus.cultivo_cosechado.emit(cultivo)
-	return "Cosechaste: %s" % cultivo.nombre
+	return cultivo
 
 
 # --- Paso del día --------------------------------------------------------

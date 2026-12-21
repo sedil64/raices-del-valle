@@ -14,6 +14,7 @@ Controles="*res://scripts/autoload/controles.gd"
 EventBus="*res://scripts/autoload/event_bus.gd"
 TimeManager="*res://scripts/autoload/time_manager.gd"
 EstadoJugador="*res://scripts/autoload/estado_jugador.gd"
+Inventario="*res://scripts/autoload/inventario.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 
 [display]

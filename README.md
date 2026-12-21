@@ -14,10 +14,12 @@ godot --path . -- demo hora=18   # parcela sembrada en todas las etapas, a la ho
 godot --headless --path . -s tests/test_granja.gd   # pruebas: cultivo, reloj, energía, guardado y desmayo
 godot --path . res://scenes/debug/galeria_personajes.tscn -- anim=swing   # galería de personajes
 blender -b --python tools/blender/build_personajes.py -- assets/personajes  # regenerar personajes
+blender -b --python tools/blender/build_objetos.py -- assets                # regenerar objetos e iconos
+godot --path . -- nueva zoom=5 sel=0 accion=swing   # depuración: cámara, objeto en mano, animación (también: mochila, hora=18)
 ```
 
 ## Controles
-WASD mover · Shift correr · Clic izq. o J usar herramienta · E o clic der. interactuar (cosechar, puerta de casa = dormir) · 1–3 o rueda cambiar herramienta · Q/R girar cámara · N dormir (depuración)
+WASD mover · Shift correr · Clic izq. o J usar el objeto seleccionado · E o clic der. interactuar (cosechar, puerta de casa = dormir) · 1–9 o rueda elegir objeto · Tab o I mochila · Q/R girar cámara · N dormir (depuración)
 
 ## Partida guardada
 Se guarda **al dormir** en `user://partida.json` (en Linux: `~/.local/share/godot/app_userdata/Raíces del Valle/`) y se carga sola al abrir el juego.
@@ -25,11 +27,14 @@ Se guarda **al dormir** en `user://partida.json` (en Linux: `~/.local/share/godo
 ## Estructura
 ```
 scenes/            escenas (.tscn)
-scripts/autoload/  Controles, EventBus, TimeManager, EstadoJugador, SaveManager
+scripts/autoload/  Controles, EventBus, TimeManager, EstadoJugador, Inventario, SaveManager
 scripts/world/     escena principal, GestorDia, DiaNoche, Interactuable
 scripts/farm/      FarmGrid (cuadrícula de cultivo)
 scripts/data/      Resources de datos (CropData, ...)
+scripts/items/     ItemData
 resources/crops/   un .tres por cultivo
+resources/items/   un .tres por objeto (el nombre del archivo = id)
+assets/objetos/    objetos para la mano (.glb)   ·   assets/iconos/  iconos (.png)
 tests/             pruebas sin ventana
 scripts/personajes/ AparienciaPersonaje y PersonajeModular
 assets/personajes/ cuerpos, pelo, ropa y accesorios (.glb generados)

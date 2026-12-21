@@ -21,6 +21,7 @@ func guardar() -> bool:
 		"fecha": Time.get_datetime_string_from_system(),
 		"tiempo": TimeManager.guardar_estado(),
 		"jugador": EstadoJugador.guardar_estado(),
+		"inventario": Inventario.guardar_estado(),
 		"nodos": {},
 	}
 	for n in get_tree().get_nodes_in_group("guardable"):
@@ -53,6 +54,8 @@ func cargar() -> bool:
 		return false
 	TimeManager.cargar_estado(datos.get("tiempo", {}))
 	EstadoJugador.cargar_estado(datos.get("jugador", {}))
+	if datos.has("inventario"):
+		Inventario.cargar_estado(datos.inventario)
 	var nodos: Dictionary = datos.get("nodos", {})
 	for n in get_tree().get_nodes_in_group("guardable"):
 		if nodos.has(String(n.name)):

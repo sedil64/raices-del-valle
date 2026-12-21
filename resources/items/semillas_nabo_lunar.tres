@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/iconos/semillas_nabo_lunar.png" id="2_icono"]
+[ext_resource type="Resource" path="res://resources/crops/nabo_lunar.tres" id="3_crop"]
+[resource]
+script = ExtResource("1_item")
+id = &"semillas_nabo_lunar"
+nombre = "Semillas de nabo lunar"
+descripcion = "Se siembran en primavera. Maduran en 4 días regados."
+tipo = 1
+icono = ExtResource("2_icono")
+modelo_mano = "res://assets/objetos/semillas_nabo_lunar.glb"
+max_pila = 99
+precio_venta = 10
+cultivo = ExtResource("3_crop")

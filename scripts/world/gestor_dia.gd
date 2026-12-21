@@ -13,6 +13,7 @@ var _durmiendo := false
 
 func _ready() -> void:
 	EventBus.dormir_pedido.connect(dormir)
+	EventBus.menu_cambiado.connect(func(abierto: bool): if not _durmiendo: _bloquear(abierto))
 	TimeManager.hora_limite.connect(func(): dormir(true))
 	if cama:
 		cama.usado.connect(func(_quien: Node): _preguntar_dormir())

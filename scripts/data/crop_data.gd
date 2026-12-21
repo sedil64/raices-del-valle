@@ -12,6 +12,8 @@ extends Resource
 @export var precio_semilla := 20
 @export var precio_venta := 35
 @export var color_fruto := Color(0.9, 0.9, 1.0)
+## Id del objeto que se obtiene al cosechar (resources/items/<id>.tres).
+@export var cosecha: StringName
 
 
 func etapa_madura() -> int:

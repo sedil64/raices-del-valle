@@ -9,13 +9,15 @@ func _enter_tree() -> void:
 	_accion("mover_derecha", [_tecla(KEY_D), _tecla(KEY_RIGHT), _eje(JOY_AXIS_LEFT_X, 1.0)])
 	_accion("usar", [_raton(MOUSE_BUTTON_LEFT), _tecla(KEY_J), _boton(JOY_BUTTON_X)])
 	_accion("interactuar", [_tecla(KEY_E), _raton(MOUSE_BUTTON_RIGHT), _boton(JOY_BUTTON_A)])
+	_accion("correr", [_tecla(KEY_SHIFT), _boton(JOY_BUTTON_LEFT_STICK)])
+	_accion("mochila", [_tecla(KEY_TAB), _tecla(KEY_I), _boton(JOY_BUTTON_Y)])
 	_accion("girar_cam_izq", [_tecla(KEY_Q)])
 	_accion("girar_cam_der", [_tecla(KEY_R)])
 	_accion("herramienta_sig", [_raton(MOUSE_BUTTON_WHEEL_DOWN), _boton(JOY_BUTTON_RIGHT_SHOULDER)])
 	_accion("herramienta_ant", [_raton(MOUSE_BUTTON_WHEEL_UP), _boton(JOY_BUTTON_LEFT_SHOULDER)])
 	for i in range(1, 10):
 		_accion("herramienta_%d" % i, [_tecla(KEY_0 + i)])
-	# Solo para pruebas hasta el M1 (dormir de verdad en la cama).
+	# Atajo de pruebas: dormir sin ir a casa.
 	_accion("dormir_debug", [_tecla(KEY_N)])
 
 

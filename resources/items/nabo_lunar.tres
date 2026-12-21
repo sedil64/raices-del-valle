@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/iconos/nabo_lunar.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"nabo_lunar"
+nombre = "Nabo lunar"
+descripcion = "Un nabo que brilla un poco de noche. Se vende bien."
+tipo = 2
+icono = ExtResource("2_icono")
+modelo_mano = "res://assets/objetos/nabo_lunar.glb"
+max_pila = 99
+precio_venta = 35
+

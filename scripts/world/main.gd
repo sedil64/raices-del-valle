@@ -14,6 +14,15 @@ func _ready() -> void:
 		if a.begins_with("hora="):
 			TimeManager.minutos = int(float(a.trim_prefix("hora=")) * 60)
 			TimeManager.minuto_cambiado.emit(TimeManager.minutos)
+		elif a.begins_with("sel="):
+			Inventario.seleccionar.call_deferred(int(a.trim_prefix("sel=")))
+		elif a.begins_with("zoom="):
+			$CameraRig.distancia = float(a.trim_prefix("zoom="))
+		elif a.begins_with("accion="):
+			var anim := StringName(a.trim_prefix("accion="))
+			get_tree().create_timer(0.5).timeout.connect(func(): $Player.personaje.hacer(anim))
+		elif a == "mochila":
+			get_tree().create_timer(0.3).timeout.connect(func(): $HUD/InventarioUI._alternar())
 
 
 ## Siembra una fila en cada etapa para revisar los visuales: godot --path . -- demo

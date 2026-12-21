@@ -126,6 +126,14 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Propuesta:** Lluvia sencilla en el M2 (partículas, cielo gris y riega todas las celdas). Tormenta y niebla espiritual en el M7, junto con los Numen.
 - **Impacto:** TimeManager (clima del día siguiente), DiaNoche y FarmGrid.
 
+### P-015 · Arrastrar objetos en la mochila y soltar/tirar objetos
+- **Estado:** 🟡 Abierto
+- **Área:** UI
+- **Hito:** M2
+- **Pregunta:** Ahora se mueven con clic + clic. ¿Hace falta arrastrar con el ratón, dividir pilas (clic derecho) y tirar objetos al suelo?
+- **Propuesta:** Dividir pilas con clic derecho, sí. Arrastrar y tirar al suelo, más adelante.
+- **Impacto:** `inventario_ui.gd`.
+
 ### P-014 · Menú principal y varias ranuras de guardado
 - **Estado:** 🟡 Abierto
 - **Área:** Técnico / UI
@@ -184,3 +192,8 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Fecha:** 2026-12-20
 - **Decisión:** Día de 6:00 a 2:00 con 45 s reales por hora (unos 15 min por día). Se duerme en la puerta de casa y se guarda al dormir. Desmayarse a las 2:00 cuesta la mitad de la energía y el 10 % del oro (máximo 500 G). Energía de 100: azada 2, regadera 1, sembrar 0.
 - **Reflejado en:** GDD §3.1, §3.2
+
+### D-010 · Inventario (adelanto del M2)
+- **Fecha:** 2026-12-20
+- **Decisión:** Mochila de 18 casillas (2 filas de 9) con la primera fila como barra rápida. Se abre con Tab o I y para el tiempo. El objeto seleccionado se ve en la mano. Los objetos son `ItemData` con icono y modelo generados en Blender.
+- **Reflejado en:** GDD §3.10
