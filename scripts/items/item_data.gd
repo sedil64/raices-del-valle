@@ -14,8 +14,15 @@ enum Tipo { HERRAMIENTA, SEMILLA, CULTIVO, OTRO }
 @export_file("*.glb") var modelo_mano := ""
 ## Cuántos caben en una casilla (1 = no se apila).
 @export var max_pila := 99
+## Lo que pagan por él en la caja de envío (0 = no se puede vender).
 @export var precio_venta := 0
+## Lo que cuesta en la tienda (0 = la tienda no lo vende).
+@export var precio_compra := 0
 ## Herramientas: qué hace al usarla (azada, regadera...).
 @export var accion: StringName
 ## Semillas: qué cultivo planta.
 @export var cultivo: CropData
+
+
+func se_puede_vender() -> bool:
+	return precio_venta > 0 and tipo != Tipo.HERRAMIENTA

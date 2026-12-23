@@ -36,7 +36,7 @@
 - Cada cultivo es un recurso `CropData` (estaciones, días por etapa, si rebrota, precio).
 - Un cultivo sin regar no crece ese día; si cambia la estación y no es la suya, se marchita.
 - **Cultivos espirituales:** semillas raras que solo crecen cerca de un santuario de Numen despierto.
-- MVP: 6 cultivos de primavera (nabo lunar, papa, fresa, rábano brillante, judía trepadora y flor de ofrenda).
+- MVP: 6 cultivos de primavera (nabo lunar, zanahoria de sol, fresa de rocío, rábano brillante, judía trepadora y flor de ofrenda). Hechos: nabo lunar, zanahoria de sol y fresa de rocío (rebrota).
 
 ### 3.4 Animales
 - Gallinero y establo. Si los alimentas y acaricias a diario, su afecto (0–5) sube y la calidad del producto mejora.
@@ -75,7 +75,7 @@
 - Numen mayores: **Brota** (tierra/cultivos), **Ondina** (agua/pesca), **Kael** (piedra/grutas) y **Vela** (viento/clima). El MVP solo incluye a Brota.
 
 ### 3.9 Economía y fabricación
-- Caja de envío junto a la casa (se cobra por la noche) y la tienda del pueblo.
+- Caja de envío junto a la casa (se cobra por la noche) y la tienda del pueblo. Hasta el pueblo (M3) hay un puesto de semillas junto a la granja, abierto de 9:00 a 18:00.
 - Mejora de herramientas en el herrero: cobre → hierro → cristal (cada nivel tarda 2 días).
 - Fabricación básica: aspersor, cerca, abono, cebo y comida curativa.
 
@@ -87,7 +87,7 @@
 
 ## 4. Mundo (MVP)
 - **Granja** (exterior y casa), **Pueblo de Ilwen**, **Bosque del Santuario** (el santuario de Brota y el río), **Lago** y **Grutas del Eco**.
-- Cada zona es una escena aparte con transiciones; no hay mundo abierto continuo.
+- Cada zona es una escena aparte con transiciones; no hay mundo abierto continuo. Técnicamente, `main.tscn` las tiene todas cargadas y separadas (el pueblo está en x=200), así la granja sigue viva y se guarda aunque duermas fuera.
 
 ## 5. Arte y audio
 - **3D low-poly** con colores planos: **una sola textura de paleta** (atlas de degradados) para todos los modelos. Así no hay texturas JPEG dentro de los .glb (el problema que tuvimos en ZERUQ) y se cambia el estilo de todo a la vez.
@@ -127,8 +127,8 @@ El MVP incluye todos los sistemas, así que se recorta en **profundidad** y no e
 |---|---|
 | ✅ M0 – Prototipo | Proyecto, personaje moviéndose, cámara y una parcela de granja con labrar, sembrar y regar |
 | ✅ M1 – Ciclo del día | TimeManager, dormir, crecimiento de cultivos, energía y guardado |
-| M2 – Economía | Inventario, caja de envío, tienda, HUD y creador de personaje |
-| M3 – Pueblo | 3 NPCs con horario, diálogo, regalos y amistad |
+| M2 – Economía | ✅ Inventario, ✅ caja de envío, ✅ tienda, ✅ menú de inicio y ranuras, HUD y creador de personaje |
+| M3 – Pueblo | ✅ Pueblo de Ilwen, ✅ 3 NPCs con horario, ✅ diálogo básico, regalos y amistad |
 | M4 – Animales | Gallinero, establo, gallina y vaca |
 | M5 – Grutas | Pisos, minería, combate, 3 enemigos y el jefe |
 | M6 – Pesca | Minijuego y 8 peces |

@@ -17,8 +17,16 @@ func _enter_tree() -> void:
 	_accion("herramienta_ant", [_raton(MOUSE_BUTTON_WHEEL_UP), _boton(JOY_BUTTON_LEFT_SHOULDER)])
 	for i in range(1, 10):
 		_accion("herramienta_%d" % i, [_tecla(KEY_0 + i)])
-	# Atajo de pruebas: dormir sin ir a casa.
-	_accion("dormir_debug", [_tecla(KEY_N)])
+	_accion("pantalla_completa", [_tecla(KEY_F11)])
+	# Atajo de pruebas: dormir sin ir a casa. No existe en la versión exportada (release).
+	if OS.is_debug_build():
+		_accion("dormir_debug", [_tecla(KEY_N)])
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if evento.is_action_pressed("pantalla_completa"):
+		Opciones.cambiar_pantalla_completa(not Opciones.pantalla_completa)
+		get_viewport().set_input_as_handled()
 
 
 func _accion(nombre: StringName, eventos: Array) -> void:

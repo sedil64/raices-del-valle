@@ -4,9 +4,11 @@ config_version=5
 [application]
 
 config/name="Raíces del Valle"
-run/main_scene="res://scenes/main.tscn"
+config/version="0.2.0"
+run/main_scene="res://scenes/menu_inicio.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+config/windows_native_icon="res://assets/icono/icono.ico"
 
 [autoload]
 
@@ -16,11 +18,14 @@ TimeManager="*res://scripts/autoload/time_manager.gd"
 EstadoJugador="*res://scripts/autoload/estado_jugador.gd"
 Inventario="*res://scripts/autoload/inventario.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+Opciones="*res://scripts/autoload/opciones.gd"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 

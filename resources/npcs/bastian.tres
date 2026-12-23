@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/personajes/apariencia_personaje.gd" id="2_ap"]
+
+[sub_resource type="Resource" id="apariencia"]
+script = ExtResource("2_ap")
+nombre = "Bastián"
+cuerpo = "a"
+piel = Color(0.69, 0.48, 0.33, 1)
+peinado = &"corto"
+pelo = Color(0.17, 0.13, 0.11, 1)
+ojos = Color(0.42, 0.29, 0.18, 1)
+ropa = &"peto"
+ropa1 = Color(0.72, 0.7, 0.66, 1)
+ropa2 = Color(0.36, 0.25, 0.18, 1)
+calzado = Color(0.22, 0.16, 0.12, 1)
+accesorios = Array[StringName]([])
+
+[resource]
+script = ExtResource("1_npc")
+nombre = "Bastián"
+oficio = "Herrero"
+apariencia = SubResource("apariencia")
+escala = 1.08
+horario = Dictionary[int, String]({
+8: "Fragua",
+13: "BancoEste",
+15: "Fragua",
+19: "Roble",
+21: "PuertaHerreria"
+})
+frases_lugar = Dictionary[String, String]({
+"Fragua": "Cuidado con las chispas. El hierro no perdona a los despistados.",
+"BancoEste": "Hora de comer. El yunque puede esperar; el estómago, no.",
+"Roble": "Este roble aguantó la Sequía Gris. Cuando dudo, vengo a mirarlo."
+})
+frases = Array[String](["Esa azada que llevas la forjó mi padre para tu abuela. Buen acero.", "Aún no tengo mineral para mejorar herramientas. Las Grutas del Eco siguen cerradas.", "Si oyes golpes al amanecer, soy yo. Si los oyes de noche... no soy yo."])

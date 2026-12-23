@@ -4,6 +4,10 @@ extends Node3D
 ## El estado es puro dato (Diccionario), así que guardarlo en el M1 será trivial.
 
 const TAM_CELDA := 1.0
+const CULTIVOS := "res://assets/cultivos/%s.glb"
+## Cuánto se entierra la raíz de cada cultivo maduro.
+const HUNDIR := {&"zanahoria_sol": 0.13, &"nabo_lunar": 0.05}
+const ALTO_TIERRA := 0.07  # lo que sobresalen los surcos de tierra.glb
 
 ## Zona donde se puede labrar, en celdas.
 @export var area := Rect2i(-5, -3, 10, 7)
@@ -14,17 +18,14 @@ const TAM_CELDA := 1.0
 var celdas: Dictionary = {}
 var _nodos: Dictionary = {}  # Vector2i -> Node3D
 
-var _mat_labrada := _mat(Color(0.36, 0.24, 0.16))
-var _mat_regada := _mat(Color(0.2, 0.13, 0.09))
-var _mat_semilla := _mat(Color(0.55, 0.42, 0.25))
-var _mat_tallo := _mat(Color(0.35, 0.7, 0.3))
-var _mat_zona := _mat(Color(0.33, 0.47, 0.22))
+var _mat_labrada := _mat(Color(0.42, 0.28, 0.18))
+var _mat_regada := _mat(Color(0.23, 0.15, 0.1), 0.55)
+var _mat_semilla := _mat(Color(0.8, 0.66, 0.42))
 
 
 func _ready() -> void:
 	add_to_group("guardable")
 	TimeManager.nuevo_dia.connect(_on_nuevo_dia)
-	_dibujar_zona()
 
 
 # --- Coordenadas ---------------------------------------------------------
@@ -164,20 +165,7 @@ func cargar_estado(d: Dictionary) -> void:
 		_actualizar_visual(celda)
 
 
-# --- Visuales (provisionales hasta tener modelos low-poly) ------------------
-
-func _dibujar_zona() -> void:
-	var zona := MeshInstance3D.new()
-	var plano := PlaneMesh.new()
-	plano.size = Vector2(area.size) * TAM_CELDA
-	zona.mesh = plano
-	zona.material_override = _mat_zona
-	zona.position = Vector3(
-		(area.position.x + area.size.x * 0.5) * TAM_CELDA, 0.005,
-		(area.position.y + area.size.y * 0.5) * TAM_CELDA)
-	zona.name = "ZonaCultivable"
-	add_child(zona)
-
+# --- Visuales --------------------------------------------------------------
 
 func _actualizar_visual(celda: Vector2i) -> void:
 	if _nodos.has(celda):
@@ -191,48 +179,44 @@ func _actualizar_visual(celda: Vector2i) -> void:
 	raiz.global_position = centro_celda(celda)
 	_nodos[celda] = raiz
 
-	var suelo := MeshInstance3D.new()
-	var caja := BoxMesh.new()
-	caja.size = Vector3(0.94, 0.06, 0.94) * TAM_CELDA
-	suelo.mesh = caja
-	suelo.position.y = 0.02
-	suelo.material_override = _mat_regada if c.regada else _mat_labrada
+	var suelo := _modelo("tierra")
+	for m: MeshInstance3D in suelo.find_children("*", "MeshInstance3D", true, false):
+		m.material_override = _mat_regada if c.regada else _mat_labrada
 	raiz.add_child(suelo)
 
 	var cultivo: CropData = c.cultivo
 	if cultivo == null:
 		return
-	var madura: int = cultivo.etapa_madura()
 	if c.etapa == 0:
-		raiz.add_child(_esfera(0.07, _mat_semilla, 0.08))
+		for p: Vector3 in [Vector3(-0.14, 0, 0.1), Vector3(0.13, 0, 0.14), Vector3(0.0, 0, -0.14)]:
+			raiz.add_child(_esfera(0.045, _mat_semilla, p + Vector3(0, ALTO_TIERRA, 0)))
 		return
-	var alto: float = 0.12 + 0.12 * c.etapa
-	var tallo := MeshInstance3D.new()
-	var cil := CylinderMesh.new()
-	cil.top_radius = 0.03
-	cil.bottom_radius = 0.05
-	cil.height = alto
-	cil.radial_segments = 6
-	tallo.mesh = cil
-	tallo.position.y = 0.05 + alto * 0.5
-	tallo.material_override = _mat_tallo
-	raiz.add_child(tallo)
-	# Hojas: un cono aplanado que crece con la etapa.
-	var hojas := MeshInstance3D.new()
-	var cono := CylinderMesh.new()
-	cono.top_radius = 0.0
-	cono.bottom_radius = 0.1 + 0.05 * c.etapa
-	cono.height = 0.12
-	cono.radial_segments = 5
-	hojas.mesh = cono
-	hojas.position.y = 0.05 + alto
-	hojas.material_override = _mat_tallo
-	raiz.add_child(hojas)
-	if c.etapa >= madura:
-		raiz.add_child(_esfera(0.16, _mat(cultivo.color_fruto), 0.14))
+	var planta: Node3D
+	if c.etapa >= cultivo.etapa_madura():
+		if ResourceLoader.exists(CULTIVOS % cultivo.id):
+			planta = _modelo(cultivo.id)
+		else:  # cultivo sin modelo propio todavía
+			planta = _modelo("planta_joven")
+			planta.add_child(_esfera(0.16, _mat(cultivo.color_fruto), Vector3(0, 0.12, 0)))
+	elif c.etapa == 1:
+		planta = _modelo("brote")
+		planta.scale = Vector3.ONE * 1.3
+	else:
+		planta = _modelo("planta_joven")
+		planta.scale = Vector3.ONE * (0.9 + 0.2 * (c.etapa - 2))
+	planta.position.y = ALTO_TIERRA
+	if c.etapa >= cultivo.etapa_madura():
+		planta.position.y -= HUNDIR.get(cultivo.id, 0.0)
+	# Giro fijo por celda: el huerto no parece copiado y no cambia al regar.
+	planta.rotation.y = float(posmod(celda.x * 7 + celda.y * 13, 16)) / 16.0 * TAU
+	raiz.add_child(planta)
 
 
-func _esfera(radio: float, material: Material, y: float) -> MeshInstance3D:
+static func _modelo(nombre: String) -> Node3D:
+	return (load(CULTIVOS % nombre) as PackedScene).instantiate()
+
+
+func _esfera(radio: float, material: Material, pos: Vector3) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = radio
@@ -240,13 +224,13 @@ func _esfera(radio: float, material: Material, y: float) -> MeshInstance3D:
 	s.radial_segments = 8
 	s.rings = 4
 	m.mesh = s
-	m.position.y = y
+	m.position = pos
 	m.material_override = material
 	return m
 
 
-static func _mat(color: Color) -> StandardMaterial3D:
+static func _mat(color: Color, rugosidad := 0.9) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
-	m.roughness = 0.9
+	m.roughness = rugosidad
 	return m

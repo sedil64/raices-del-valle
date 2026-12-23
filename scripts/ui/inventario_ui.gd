@@ -33,6 +33,9 @@ func _ready() -> void:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("mochila"):
+		# No abrirla encima de otro menú (pausa, diálogo...) ni mientras duerme.
+		if not abierta and TimeManager.pausado:
+			return
 		get_viewport().set_input_as_handled()
 		_alternar()
 	elif abierta and evento.is_action_pressed("ui_cancel"):

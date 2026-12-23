@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/personajes/apariencia_personaje.gd" id="2_ap"]
+
+[sub_resource type="Resource" id="apariencia"]
+script = ExtResource("2_ap")
+nombre = "Olaya"
+cuerpo = "b"
+piel = Color(0.94, 0.75, 0.61, 1)
+peinado = &"mono"
+pelo = Color(0.7, 0.44, 0.18, 1)
+ojos = Color(0.31, 0.54, 0.29, 1)
+ropa = &"vestido"
+ropa1 = Color(0.95, 0.89, 0.76, 1)
+ropa2 = Color(0.72, 0.33, 0.27, 1)
+calzado = Color(0.35, 0.23, 0.15, 1)
+accesorios = Array[StringName]([&"panuelo"])
+
+[resource]
+script = ExtResource("1_npc")
+nombre = "Olaya"
+oficio = "Tendera"
+apariencia = SubResource("apariencia")
+escala = 1.0
+horario = Dictionary[int, String]({
+7: "Fuente",
+9: "Tienda",
+18: "BancoOeste",
+20: "PuertaTienda"
+})
+frases_lugar = Dictionary[String, String]({
+"Fuente": "¡Buenos días! Antes de abrir siempre vengo a ver la fuente, por si algún día vuelve a manar.",
+"Tienda": "¡Pasa, pasa! Tengo semillas frescas en el mostrador. De nueve a seis, ya sabes.",
+"BancoOeste": "Uf, qué día. Me siento un ratito y luego a hacer cuentas."
+})
+frases = Array[String](["Tu abuela me compraba nabos lunares cada primavera. Decía que el valle los escuchaba crecer.", "La fresa de rocío es cara, sí, pero rebrota. Se paga sola si la cuidas.", "Lo que coseches déjalo en tu caja de envío: por la mañana tendrás el oro en casa."])

@@ -52,12 +52,16 @@ def regadera(k: Kit):
     k.cyl(0.035, 0.02, 0.04, (0, -0.30, 0.01), COBRE_DK, rot=(math.radians(-60), 0, 0), seg=10)   # alcachofa
 
 
-def bolsa_semillas(k: Kit):
-    k.sphere(0.09, (0, -0.02, -0.1), TELA, scale=(1.0, 0.85, 1.1), seg=12, rings=8)
+FRESA, FRESA_DK, PEPITA = hexc("e0484f"), hexc("a82e3a"), hexc("f5e08a")
+ZANAHORIA, ZANAHORIA_DK = hexc("f0a03a"), hexc("c8741f")
+
+
+def bolsa_semillas(k: Kit, tela=TELA, marca=hexc("6b4a2f")):
+    k.sphere(0.09, (0, -0.02, -0.1), tela, scale=(1.0, 0.85, 1.1), seg=12, rings=8)
     k.cyl(0.045, 0.06, 0.05, (0, -0.02, -0.01), TELA_DK, seg=10)                # cuello fruncido
     k.torus(0.05, 0.012, (0, -0.02, -0.02), CUERDA, seg=12, tube=4)
     for x, z in ((-0.03, -0.08), (0.035, -0.12), (0.0, -0.15)):
-        k.sphere(0.014, (x, -0.088, z), hexc("6b4a2f"), scale=(1, 0.5, 1), seg=6, rings=4)   # semillas dibujadas
+        k.sphere(0.014, (x, -0.088, z), marca, scale=(1, 0.5, 1), seg=6, rings=4)   # semillas dibujadas
 
 
 def nabo_lunar(k: Kit):
@@ -69,9 +73,41 @@ def nabo_lunar(k: Kit):
                  scale=(0.6, 0.35, 1.8), rot=(0, a, 0), seg=8, rings=5)
 
 
-OBJETOS = {"azada": azada, "regadera": regadera, "semillas_nabo_lunar": bolsa_semillas, "nabo_lunar": nabo_lunar}
-# Objetos que cuelgan sin inclinar (la regadera y la bolsa van rectas).
-SIN_INCLINAR = {"regadera", "semillas_nabo_lunar", "nabo_lunar"}
+def fresa_rocio(k: Kit):
+    # Forma de corazón: ancha arriba y en punta abajo.
+    k.cyl(0.012, 0.075, 0.15, (0, -0.06, -0.1), FRESA, seg=12)
+    k.sphere(0.076, (0, -0.06, -0.04), FRESA, scale=(1.0, 1.0, 0.6), seg=12, rings=8)
+    for i in range(7):
+        a = i * math.tau / 7 + 0.3
+        z = -0.07 - (i % 2) * 0.05
+        r = 0.062 if i % 2 == 0 else 0.042
+        k.sphere(0.008, (math.sin(a) * r, -0.06 + math.cos(a) * r, z), PEPITA, seg=5, rings=3)
+    k.sphere(0.012, (0.035, -0.11, -0.06), hexc("cfefff"), seg=6, rings=4)       # gota de rocío
+    for i in range(5):
+        a = i * math.tau / 5
+        k.sphere(0.024, (math.sin(a) * 0.04, -0.06 + math.cos(a) * 0.04, 0.0), HOJA_DK,
+                 scale=(1.4, 1.4, 0.35), seg=6, rings=4)                         # sépalos
+    k.cyl(0.008, 0.008, 0.04, (0, -0.06, 0.02), HOJA_DK, seg=6)                  # rabito
+
+
+def zanahoria_sol(k: Kit):
+    k.cyl(0.01, 0.055, 0.22, (0, -0.06, -0.12), ZANAHORIA, seg=10)
+    k.sphere(0.055, (0, -0.06, -0.01), ZANAHORIA, scale=(1, 1, 0.4), seg=10, rings=6)
+    for z, x in ((-0.07, 1), (-0.12, -1), (-0.17, 1)):
+        k.box((0.02, 0.006, 0.004), (x * 0.03, -0.11 + abs(z) * 0.12, z), ZANAHORIA_DK)   # marcas
+    for a in (-0.45, 0.0, 0.45):
+        k.sphere(0.025, (math.sin(a) * 0.03, -0.06, 0.05), HOJA if a else HOJA_DK,
+                 scale=(0.5, 0.3, 2.0), rot=(0, a, 0), seg=8, rings=5)
+
+
+OBJETOS = {
+    "azada": azada, "regadera": regadera,
+    "semillas_nabo_lunar": bolsa_semillas, "nabo_lunar": nabo_lunar,
+    "semillas_fresa_rocio": lambda k: bolsa_semillas(k, hexc("e8b4b0"), FRESA_DK), "fresa_rocio": fresa_rocio,
+    "semillas_zanahoria_sol": lambda k: bolsa_semillas(k, hexc("f0d29a"), ZANAHORIA_DK), "zanahoria_sol": zanahoria_sol,
+}
+# Objetos que cuelgan sin inclinar (la regadera, las bolsas y los cultivos van rectos).
+SIN_INCLINAR = {n for n in OBJETOS if n not in ("azada",)}
 
 
 def construir(nombre: str) -> bpy.types.Object:

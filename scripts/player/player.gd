@@ -5,6 +5,7 @@ extends CharacterBody3D
 ## Animación y energía de cada acción de herramienta.
 const ANIMACION := {&"azada": &"swing", &"regadera": &"water", &"sembrar": &"plant"}
 const COSTE := {&"azada": 2.0, &"regadera": 1.0, &"sembrar": 0.0}
+const UMBRAL_CANSANCIO := 0.25
 
 @export var velocidad := 4.0
 @export var velocidad_correr := 6.5
@@ -16,6 +17,8 @@ var mirando := Vector3.BACK
 ## Si está bloqueado (diálogos, mochila, dormir) no se mueve ni responde a los controles.
 var bloqueado := false
 var _indicacion := ""
+var _timer_polvo_pasos := 0.0
+var _timer_sudor := 2.0
 
 @onready var modelo: Node3D = $Modelo
 @onready var personaje: PersonajeModular = $Modelo/Personaje
@@ -23,8 +26,11 @@ var _marcador: MeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group("jugador")
 	_crear_marcador()
 	Inventario.seleccion_cambiada.connect(func(_i: int): _actualizar_mano())
+	EstadoJugador.energia_cambiada.connect(_on_energia_cambiada)
+	_on_energia_cambiada(EstadoJugador.energia, EstadoJugador.energia_max)
 	_actualizar_mano.call_deferred()
 
 
@@ -42,8 +48,22 @@ func _physics_process(delta: float) -> void:
 		mirando = dir.normalized()
 		modelo.rotation.y = lerp_angle(modelo.rotation.y, atan2(mirando.x, mirando.z), 1.0 - exp(-14.0 * delta))
 		personaje.reproducir(&"run" if corriendo else &"walk", dir.length())
+		if corriendo and is_on_floor():
+			_timer_polvo_pasos -= delta
+			if _timer_polvo_pasos <= 0.0:
+				_timer_polvo_pasos = 0.22
+				EfectosGranja.paso_polvo(self, global_position - mirando * 0.18)
 	else:
 		personaje.reproducir(&"idle")
+		_timer_polvo_pasos = 0.0
+
+	# Gotita periódica de sudor cuando queda poca energía
+	if not bloqueado and _esta_cansado():
+		_timer_sudor -= delta
+		if _timer_sudor <= 0.0:
+			_timer_sudor = 3.8
+			EfectosGranja.sudor_cansado(self, personaje.posicion_cabeza_global())
+
 	velocity.x = dir.x * rapidez
 	velocity.z = dir.z * rapidez
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
@@ -63,7 +83,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		Inventario.seleccionar((Inventario.seleccionada + 1) % Inventario.COLUMNAS)
 	elif evento.is_action_pressed("herramienta_ant"):
 		Inventario.seleccionar((Inventario.seleccionada - 1 + Inventario.COLUMNAS) % Inventario.COLUMNAS)
-	elif evento.is_action_pressed("dormir_debug"):
+	elif InputMap.has_action("dormir_debug") and evento.is_action_pressed("dormir_debug"):
 		EventBus.dormir_pedido.emit(false)
 	else:
 		for i in Inventario.COLUMNAS:
@@ -99,6 +119,8 @@ func colocar(pos: Vector3, direccion := Vector3.BACK) -> void:
 	velocity = Vector3.ZERO
 	mirando = direccion.normalized()
 	modelo.rotation.y = atan2(mirando.x, mirando.z)
+	if camara_rig:
+		camara_rig.centrar()
 
 
 # --- Acciones ---------------------------------------------------------------
@@ -110,12 +132,15 @@ func _usar() -> void:
 	if it == null:
 		return
 	var celda := celda_objetivo()
+	var centro := granja.centro_celda(celda)
 	match it.tipo:
 		ItemData.Tipo.HERRAMIENTA:
 			if not _gastar(it.accion):
 				return
 			personaje.hacer(ANIMACION.get(it.accion, &"swing"))
-			_avisar(granja.usar_herramienta(celda, it.accion))
+			var aviso := granja.usar_herramienta(celda, it.accion)
+			_avisar(aviso)
+			_emitir_efecto_herramienta(it.accion, centro, aviso == "")
 		ItemData.Tipo.SEMILLA:
 			var error := granja.puede_sembrar(celda)
 			if error != "":
@@ -124,8 +149,10 @@ func _usar() -> void:
 			personaje.hacer(ANIMACION[&"sembrar"])
 			if granja.sembrar(celda, it.cultivo):
 				Inventario.quitar_de(Inventario.seleccionada, 1)
+				EfectosGranja.semillas(self, centro)
+				personaje.impulsar_rebote(1.05)
 		ItemData.Tipo.CULTIVO:
-			_avisar("Podrás venderlo en la caja de envío (próximamente).")
+			_avisar("Llévalo a la caja de envío para venderlo.")
 
 
 func _interactuar() -> void:
@@ -140,17 +167,48 @@ func _interactuar() -> void:
 	if Inventario.espacio_para(cultivo.cosecha) < 1:
 		_avisar("La mochila está llena.")
 		return
+	var centro := granja.centro_celda(celda)
 	granja.cosechar(celda)
 	Inventario.agregar(cultivo.cosecha, 1)
 	personaje.hacer(&"plant")
+	personaje.expresar(&"feliz", 1.35)
+	EfectosGranja.cosecha(self, centro, cultivo.color_fruto)
+	EfectosGranja.emocion_feliz(self, personaje.posicion_cabeza_global())
+
+
+func _emitir_efecto_herramienta(accion: StringName, pos_celda: Vector3, exito: bool) -> void:
+	match accion:
+		&"azada":
+			personaje.expresar(&"esfuerzo", 0.45)
+			if exito:
+				EfectosGranja.polvo_azada(self, pos_celda)
+		&"regadera":
+			personaje.impulsar_rebote(1.04)
+			EfectosGranja.gotas_riego(self, pos_celda)
+			get_tree().create_timer(0.20).timeout.connect(func() -> void:
+				if is_instance_valid(self):
+					EfectosGranja.gotas_riego(self, pos_celda)
+			)
 
 
 func _gastar(accion: StringName) -> bool:
 	var coste: float = COSTE.get(accion, 0.0)
 	if coste > 0.0 and not EstadoJugador.gastar(coste):
 		_avisar("Estás agotado. Deberías irte a dormir.")
+		personaje.expresar(&"agotado", 1.15)
+		EfectosGranja.sudor_cansado(self, personaje.posicion_cabeza_global())
 		return false
 	return true
+
+
+func _on_energia_cambiada(actual: float, maxima: float) -> void:
+	var cansado := maxima > 0.0 and (actual / maxima) <= UMBRAL_CANSANCIO
+	if personaje:
+		personaje.establecer_cansado(cansado)
+
+
+func _esta_cansado() -> bool:
+	return EstadoJugador.energia_max > 0.0 and (EstadoJugador.energia / EstadoJugador.energia_max) <= UMBRAL_CANSANCIO
 
 
 func _actualizar_mano() -> void:
@@ -169,7 +227,7 @@ func _actualizar_indicacion() -> void:
 	var obj := interactuable_cercano() if not bloqueado else null
 	var texto := ""
 	if obj:
-		texto = "E: %s" % obj.texto
+		texto = "E: %s" % obj.texto_actual()
 	elif granja.esta_madura(celda_objetivo()):
 		texto = "E: Cosechar"
 	if texto != _indicacion:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/iconos/zanahoria_sol.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"zanahoria_sol"
+nombre = "Zanahoria de sol"
+descripcion = "Guarda el calor del sol. Dicen que da buena vista."
+tipo = 2
+icono = ExtResource("2_icono")
+modelo_mano = "res://assets/objetos/zanahoria_sol.glb"
+max_pila = 99
+precio_venta = 65
+precio_compra = 0

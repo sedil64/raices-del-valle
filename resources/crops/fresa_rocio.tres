@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="1_crop"]
+
+[resource]
+script = ExtResource("1_crop")
+id = &"fresa_rocio"
+nombre = "Fresa de rocío"
+estaciones = PackedStringArray("Primavera")
+dias_por_etapa = PackedInt32Array(1, 2, 2, 2)
+etapa_rebrote = 3
+precio_semilla = 60
+precio_venta = 40
+color_fruto = Color(0.88, 0.28, 0.31, 1)
+cosecha = &"fresa_rocio"

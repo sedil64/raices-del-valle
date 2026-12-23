@@ -9,3 +9,7 @@ signal indicacion(texto: String)
 signal dormir_pedido(desmayo: bool)
 ## Se abre o cierra un menú que para el juego (mochila, tienda...).
 signal menu_cambiado(abierto: bool)
+## Un puesto pide abrir la ventana de tienda con su catálogo (ids de ItemData).
+signal tienda_abierta(titulo: String, catalogo: Array[StringName])
+## Alguien habla o se lee algo: abre la caja de diálogo con una o más páginas.
+signal dialogo_pedido(quien: String, paginas: Array[String])

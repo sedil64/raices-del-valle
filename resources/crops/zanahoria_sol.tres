@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CropData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/crop_data.gd" id="1_crop"]
+
+[resource]
+script = ExtResource("1_crop")
+id = &"zanahoria_sol"
+nombre = "Zanahoria de sol"
+estaciones = PackedStringArray("Primavera")
+dias_por_etapa = PackedInt32Array(1, 2, 2)
+etapa_rebrote = -1
+precio_semilla = 35
+precio_venta = 65
+color_fruto = Color(0.94, 0.63, 0.23, 1)
+cosecha = &"zanahoria_sol"

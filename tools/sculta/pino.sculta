@@ -1,0 +1,4 @@
+# Pino -> assets/entorno/pino.glb (unos 4.1 m)
+tronco = cone(0.2, 0.1, 1.4, segs=6, at=(0, 0, 0.7)) | mat("corteza", color=(0.4, 0.26, 0.17), roughness=0.9) | flat()
+ramas = union([cone(r, 0.05, h, segs=7, at=(0, 0, z), rot=(0, 0, rz)) for (r, h, z, rz) in [(1.15, 1.3, 1.6, 0), (0.9, 1.15, 2.4, 20), (0.65, 1.0, 3.15, 40), (0.38, 0.8, 3.8, 10)]]) | mat("pino", color=(0.22, 0.45, 0.3), roughness=0.85) | flat()
+ramas_sombra = union([cone(r, 0.05, 0.25, segs=7, at=(0, 0, z), rot=(0, 0, rz)) for (r, z, rz) in [(1.0, 1.3, 0), (0.78, 2.1, 20), (0.56, 2.88, 40)]]) | mat("pino_osc", color=(0.15, 0.33, 0.23), roughness=0.85) | flat()

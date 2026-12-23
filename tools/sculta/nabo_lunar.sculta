@@ -1,0 +1,4 @@
+# Nabo lunar maduro: bulbo blanco-lila medio enterrado y hojas anchas -> assets/cultivos/nabo_lunar.glb
+bulbo = sphere(0.13, segs=10, rings=7) | scale(1, 1, 0.9) | move(0, 0, 0.08) | mat("nabo", color=(0.9, 0.9, 1.0), roughness=0.55) | flat()
+corona = sphere(0.1, segs=10, rings=6) | scale(1, 1, 0.55) | move(0, 0, 0.16) | mat("nabo_lila", color=(0.6, 0.45, 0.85), roughness=0.55) | flat()
+hojas = union([icosphere(0.08, subdiv=1) | scale(0.75, 1.9, 0.15) | move(0, 0.14, 0) | rot(t, 0, a) | move(0, 0, 0.19) for (t, a) in [(28, 0), (28, 90), (28, 180), (28, 270), (50, 45), (50, 225), (50, 135)]]) | mat("hoja", color=(0.38, 0.66, 0.32), roughness=0.75) | flat()

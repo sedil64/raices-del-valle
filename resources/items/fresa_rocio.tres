@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/iconos/fresa_rocio.png" id="2_icono"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"fresa_rocio"
+nombre = "Fresa de rocío"
+descripcion = "Dulce y siempre fresca, como si acabara de llover. La planta vuelve a dar fruto."
+tipo = 2
+icono = ExtResource("2_icono")
+modelo_mano = "res://assets/objetos/fresa_rocio.glb"
+max_pila = 99
+precio_venta = 40
+precio_compra = 0

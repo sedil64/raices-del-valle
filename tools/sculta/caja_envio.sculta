@@ -1,0 +1,7 @@
+# Caja de envío (1.1 x 0.7 x 0.8 m). Frente a -y (en Godot, +z) -> assets/entorno/caja_envio.glb
+cuerpo = box(1.04, 0.66, 0.62, at=(0, 0, 0.35)) | mat("madera", color=(0.62, 0.42, 0.24), roughness=0.85)
+tablas = union([box(1.06, 0.68, 0.025, at=(0, 0, z)) for z in [0.22, 0.44]]) | mat("madera_osc", color=(0.45, 0.29, 0.16), roughness=0.85)
+esquinas = union([box(0.09, 0.09, 0.7, at=(x, y, 0.35)) for (x, y) in [(-0.52, -0.33), (0.52, -0.33), (-0.52, 0.33), (0.52, 0.33)]]) | mat("hierro", color=(0.3, 0.3, 0.33), metallic=0.7, roughness=0.45)
+tapa = union([box(1.14, 0.74, 0.08, at=(0, -0.37, 0.0)), box(1.16, 0.06, 0.1, at=(0, -0.72, 0.0)), box(1.16, 0.06, 0.1, at=(0, -0.02, 0.0))]) | rot(-12, 0, 0) | move(0, 0.37, 0.72) | mat("madera_tapa", color=(0.5, 0.33, 0.18), roughness=0.85)
+cierre = box(0.12, 0.04, 0.12, at=(0, -0.34, 0.6)) | mat("laton", color=(0.95, 0.75, 0.3), metallic=1, roughness=0.35)
+moneda = cyl(0.09, 0.02, axis=y, segs=16, at=(0, -0.345, 0.35)) | mat("moneda", color=(1.0, 0.8, 0.3), metallic=1, roughness=0.3)

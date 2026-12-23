@@ -1,0 +1,161 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/pueblo/pueblo.gd" id="pueblo"]
+[ext_resource type="Script" path="res://scripts/world/pueblo/casa_pueblo.gd" id="casa"]
+[ext_resource type="Script" path="res://scripts/world/pueblo/vecino.gd" id="vecino"]
+[ext_resource type="Script" path="res://scripts/world/tienda.gd" id="tienda"]
+[ext_resource type="Script" path="res://scripts/world/cartel.gd" id="cartel"]
+[ext_resource type="Script" path="res://scripts/world/portal_zona.gd" id="portal"]
+[ext_resource type="Resource" path="res://resources/npcs/olaya.tres" id="olaya"]
+[ext_resource type="Resource" path="res://resources/npcs/bastian.tres" id="bastian"]
+[ext_resource type="Resource" path="res://resources/npcs/irune.tres" id="irune"]
+
+[sub_resource type="NavigationMesh" id="nav"]
+geometry_parsed_geometry_type = 1
+agent_height = 1.5
+agent_radius = 0.5
+agent_max_climb = 0.25
+
+[sub_resource type="BoxShape3D" id="forma_portal"]
+size = Vector3(1.2, 2, 3.4)
+
+[node name="Pueblo" type="Node3D"]
+script = ExtResource("pueblo")
+
+[node name="Region" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("nav")
+
+[node name="CasaComunal" type="StaticBody3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -9.6)
+script = ExtResource("casa")
+ancho = 6.4
+fondo = 4.2
+alto = 2.7
+color_pared = Color(0.88, 0.84, 0.75, 1)
+color_tejado = Color(0.3, 0.42, 0.52, 1)
+chimenea = false
+torre = true
+letrero = "Casa comunal"
+
+[node name="CasaTienda" type="StaticBody3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -8.6)
+script = ExtResource("casa")
+ancho = 5.2
+color_pared = Color(0.93, 0.83, 0.62, 1)
+color_tejado = Color(0.7, 0.33, 0.24, 1)
+letrero = "Tienda"
+
+[node name="CasaHerreria" type="StaticBody3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -8.6)
+script = ExtResource("casa")
+ancho = 5.2
+color_pared = Color(0.72, 0.68, 0.62, 1)
+color_tejado = Color(0.36, 0.33, 0.36, 1)
+letrero = "Herrería"
+
+[node name="CasaSanadora" type="StaticBody3D" parent="Region"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.8, 0, 3.5)
+script = ExtResource("casa")
+ancho = 4.6
+color_pared = Color(0.85, 0.88, 0.78, 1)
+color_tejado = Color(0.4, 0.52, 0.34, 1)
+letrero = "Sanadora"
+
+[node name="CasaVacia" type="StaticBody3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.5, 0, -6.8)
+script = ExtResource("casa")
+ancho = 4.2
+fondo = 3.6
+color_tejado = Color(0.6, 0.45, 0.28, 1)
+
+[node name="TiendaPueblo" type="Node3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.9, 0, -5.6)
+script = ExtResource("tienda")
+titulo = "Tienda de Olaya"
+texto = "Comprar en la tienda de Olaya"
+radio = 1.5
+
+[node name="Tablon" type="Node3D" parent="Region"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.9, 0, -5.6)
+script = ExtResource("cartel")
+titulo = "Tablón del pueblo"
+paginas = Array[String](["Tienda de Olaya: semillas frescas, de 9:00 a 18:00.", "Se busca quien sepa algo de la fuente. Lleva seca desde la Sequía Gris. — Irune", "Las Grutas del Eco siguen CERRADAS. Que nadie se haga el valiente. — Bastián"])
+texto = "Leer el tablón"
+radio = 1.5
+
+[node name="Fuente" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, 1)
+script = ExtResource("cartel")
+titulo = "Fuente del Numen dormido"
+paginas = Array[String](["La fuente está seca. En el centro, una figura de piedra duerme con los ojos cerrados.", "Al tocarla, juraría que está tibia."])
+con_tablon = false
+texto = "Mirar la fuente"
+radio = 2.1
+
+[node name="Puntos" type="Node3D" parent="."]
+
+[node name="Fuente" type="Marker3D" parent="Puntos"]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, -2.3, 0, 2.6)
+
+[node name="Tienda" type="Marker3D" parent="Puntos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.1, 0, -5.3)
+
+[node name="PuertaTienda" type="Marker3D" parent="Puntos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -5.7)
+
+[node name="BancoOeste" type="Marker3D" parent="Puntos"]
+transform = Transform3D(-0.866, 0, 0.5, 0, 1, 0, -0.5, 0, -0.866, -3.8, 0, 5.6)
+
+[node name="Fragua" type="Marker3D" parent="Puntos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.8, 0, -6.1)
+
+[node name="PuertaHerreria" type="Marker3D" parent="Puntos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -5.7)
+
+[node name="BancoEste" type="Marker3D" parent="Puntos"]
+transform = Transform3D(-0.866, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866, 3.8, 0, 5.6)
+
+[node name="Roble" type="Marker3D" parent="Puntos"]
+transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, 5.2, 0, 10.3)
+
+[node name="Huerto" type="Marker3D" parent="Puntos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.4, 0, 6.7)
+
+[node name="PuertaSanadora" type="Marker3D" parent="Puntos"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.8, 0, 3.5)
+
+[node name="Estanque" type="Marker3D" parent="Puntos"]
+transform = Transform3D(0.1736, 0, -0.9848, 0, 1, 0, 0.9848, 0, 0.1736, -7.2, 0, 8.6)
+
+[node name="Vecinos" type="Node3D" parent="."]
+
+[node name="Olaya" type="Node3D" parent="Vecinos" node_paths=PackedStringArray("puntos")]
+script = ExtResource("vecino")
+datos = ExtResource("olaya")
+puntos = NodePath("../../Puntos")
+radio = 1.8
+
+[node name="Bastian" type="Node3D" parent="Vecinos" node_paths=PackedStringArray("puntos")]
+script = ExtResource("vecino")
+datos = ExtResource("bastian")
+puntos = NodePath("../../Puntos")
+radio = 1.8
+
+[node name="Irune" type="Node3D" parent="Vecinos" node_paths=PackedStringArray("puntos")]
+script = ExtResource("vecino")
+datos = ExtResource("irune")
+puntos = NodePath("../../Puntos")
+radio = 1.8
+
+[node name="LlegadaPueblo" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.5, 0, 2)
+
+[node name="PortalGranja" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.9, 0, 2)
+script = ExtResource("portal")
+destino = &"LlegadaGranja"
+titulo = "Tu granja"
+
+[node name="Colision" type="CollisionShape3D" parent="PortalGranja"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("forma_portal")

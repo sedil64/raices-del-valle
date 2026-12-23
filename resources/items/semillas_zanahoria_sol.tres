@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/iconos/semillas_zanahoria_sol.png" id="2_icono"]
+[ext_resource type="Resource" path="res://resources/crops/zanahoria_sol.tres" id="3_crop"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"semillas_zanahoria_sol"
+nombre = "Semillas de zanahoria de sol"
+descripcion = "Se siembran en primavera. Maduran en 5 días regados."
+tipo = 1
+icono = ExtResource("2_icono")
+modelo_mano = "res://assets/objetos/semillas_zanahoria_sol.glb"
+max_pila = 99
+precio_venta = 17
+precio_compra = 35
+cultivo = ExtResource("3_crop")

@@ -13,4 +13,5 @@ icono = ExtResource("2_icono")
 modelo_mano = "res://assets/objetos/semillas_nabo_lunar.glb"
 max_pila = 99
 precio_venta = 10
+precio_compra = 20
 cultivo = ExtResource("3_crop")

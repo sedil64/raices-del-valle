@@ -5,6 +5,8 @@ extends Node
 @export var jugador: Node3D
 @export var hud: CanvasLayer
 @export var cama: Interactuable
+## Lo que haya dentro se vende al dormir.
+@export var caja_envio: CajaEnvio
 ## Dónde aparece el jugador al despertar y hacia dónde mira.
 @export var punto_despertar: Marker3D
 
@@ -17,9 +19,21 @@ func _ready() -> void:
 	TimeManager.hora_limite.connect(func(): dormir(true))
 	if cama:
 		cama.usado.connect(func(_quien: Node): _preguntar_dormir())
-	var args := OS.get_cmdline_user_args()
-	if not ("nueva" in args or "demo" in args) and SaveManager.existe():
+	var args := OS.get_cmdline_user_args() if OS.is_debug_build() else PackedStringArray()
+	var nueva := SaveManager.empezar_nueva or "nueva" in args or "demo" in args
+	SaveManager.empezar_nueva = false
+	if not nueva and SaveManager.existe():
 		_cargar.call_deferred()
+	else:
+		SaveManager.reiniciar_estado()
+		_empezar_nueva.call_deferred()
+	TimeManager.pausado = false
+
+
+func _empezar_nueva() -> void:
+	_despertar_en_casa()
+	hud.mostrar_titulo("")
+	EventBus.mensaje.emit("¡Te damos la bienvenida al valle! %s, día %d" % [TimeManager.estacion(), TimeManager.dia_de_estacion()])
 
 
 func _cargar() -> void:
@@ -54,10 +68,15 @@ func dormir(desmayo: bool) -> void:
 		@warning_ignore("integer_division")
 		var multa := mini(EstadoJugador.oro / 10, 500)
 		EstadoJugador.cambiar_oro(-multa)
+	# Se cobra después de la multa: lo enviado no se pierde aunque te desmayes.
+	var ventas := caja_envio.liquidar() if caja_envio else 0
 	_despertar_en_casa()
 	var guardado := SaveManager.guardar()
-	hud.mostrar_titulo("%s · Día %d" % [TimeManager.estacion(), TimeManager.dia_de_estacion()])
-	await get_tree().create_timer(1.0).timeout
+	var titulo := "%s · Día %d" % [TimeManager.estacion(), TimeManager.dia_de_estacion()]
+	if ventas > 0:
+		titulo += "\n\nVentas de la caja de envío: +%d G" % ventas
+	hud.mostrar_titulo(titulo)
+	await get_tree().create_timer(1.6 if ventas > 0 else 1.0).timeout
 	await hud.fundido(0.0, 0.8)
 	if desmayo:
 		hud.mostrar_mensaje("Te desmayaste. Alguien te llevó a casa... (energía a la mitad)")

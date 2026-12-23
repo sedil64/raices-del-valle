@@ -80,6 +80,7 @@ Para mover una ficha a **Decisiones tomadas**:
   - B) Dialogic: editor visual y más rápido de escribir
 - **Propuesta:** A en el M3 (con 3 NPCs basta), y revisarlo si escribir los diálogos se vuelve lento.
 - **Impacto:** `DialogueManager`.
+- **Notas:** De momento las frases van en el `.tres` de cada vecino (`NPCData`) y se muestran con `dialogo_ui.gd`. Falta decidir el formato para conversaciones con opciones.
 
 ### P-009 · Castigo al morir en las grutas
 - **Estado:** 🔵 Propuesta lista para revisar
@@ -107,6 +108,7 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Hito:** M3
 - **Pregunta:** Nombres, aspecto, gustos e historia de la tendera, el herrero, la sanadora, el niño, el pescador y la forastera.
 - **Propuesta:** Escribir una ficha por NPC en `docs/npcs/`.
+- **Ya hecho (provisional, por confirmar):** Olaya (tendera), Bastián (herrero) e Irune (sanadora), con aspecto, horario y frases en `resources/npcs/`. Faltan el niño, el pescador y la forastera, y los gustos de todos.
 - **Impacto:** `NPCData` y diálogos.
 
 ### P-012 · Opciones del creador de personaje
@@ -134,13 +136,13 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Propuesta:** Dividir pilas con clic derecho, sí. Arrastrar y tirar al suelo, más adelante.
 - **Impacto:** `inventario_ui.gd`.
 
-### P-014 · Menú principal y varias ranuras de guardado
-- **Estado:** 🟡 Abierto
-- **Área:** Técnico / UI
-- **Hito:** M2 (junto con el creador de personaje)
-- **Pregunta:** Ahora la partida se carga sola y hay una sola ranura. ¿Menú con "Continuar / Nueva partida" y 3 ranuras?
-- **Propuesta:** Sí. El menú lleva al creador de personaje al empezar partida nueva. `SaveManager.ruta` ya permite cambiar de archivo.
-- **Impacto:** Escena de menú y SaveManager.
+### P-016 · ¿Quitar el puesto de semillas de la granja?
+- **Estado:** 🔵 Propuesta lista para revisar
+- **Área:** Diseño
+- **Hito:** M3
+- **Pregunta:** D-011 lo puso solo "mientras no haya pueblo". Ahora Olaya vende lo mismo en Ilwen y están los dos.
+- **Propuesta:** Quitarlo, para que ir al pueblo tenga sentido.
+- **Impacto:** `main.tscn` y `tests/test_granja.gd` (usa el puesto de la granja).
 
 ---
 
@@ -197,3 +199,21 @@ Para mover una ficha a **Decisiones tomadas**:
 - **Fecha:** 2026-12-20
 - **Decisión:** Mochila de 18 casillas (2 filas de 9) con la primera fila como barra rápida. Se abre con Tab o I y para el tiempo. El objeto seleccionado se ve en la mano. Los objetos son `ItemData` con icono y modelo generados en Blender.
 - **Reflejado en:** GDD §3.10
+
+### D-011 · Caja de envío y puesto de semillas (M2)
+- **Fecha:** 2026-12-21
+- **Decisión:** Con E en la caja de envío se mete toda la pila que llevas en la mano. Con la mano vacía se saca lo último que metiste. Lo de la caja se cobra al dormir, también si te desmayas (después de la multa), y el total sale en la pantalla del nuevo día. Mientras no haya pueblo, un puesto de semillas junto a la granja (9:00–18:00) vende nabo lunar (20 G), zanahoria de sol (35 G) y fresa de rocío (60 G, rebrota). La zanahoria de sol sustituye a la papa de la lista del GDD.
+- **Motivo:** Cerrar el ciclo sembrar → vender → comprar antes del pueblo, sin depender de los NPCs del M3.
+- **Reflejado en:** GDD §3.3, §3.9, §8
+
+### D-012 · Menú de inicio, 3 ranuras y pausa (antes P-014)
+- **Fecha:** 2026-12-21
+- **Decisión:** El juego arranca en un menú de inicio (Continuar, Nueva partida, Cargar, Opciones, Salir) con la granja al atardecer de fondo. Hay 3 ranuras de guardado (`user://partida_<n>.json`); "Continuar" abre la última guardada. La partida antigua (`partida.json`) pasa sola a la ranura 1. Empezar una partida nueva en una ranura ocupada pide confirmación y la borra. Esc abre la pausa (seguir, opciones, volver al menú, salir), que avisa de que se pierde lo hecho desde la última vez que dormiste. Las opciones (pantalla completa y volumen) se guardan aparte, en `user://opciones.cfg`.
+- **Pendiente:** cuando exista el creador de personaje (P-012), "Nueva partida" pasará por él.
+- **Reflejado en:** GDD §8
+
+### D-013 · Decorado con modelos propios
+- **Fecha:** 2026-12-22
+- **Decisión:** Los modelos de Sculta (`assets/entorno/` y `assets/cultivos/`) sustituyen a las cajas y conos provisionales en la granja, el pueblo y el menú. El suelo y la hierba son shaders sin texturas. `Decorado` agrupa árboles, valla, hierba y flores en MultiMesh. Los caminos se definen en la constante `CAMINOS` de cada zona, y la hierba los respeta sola.
+- **Motivo:** Que el entorno esté a la altura de la casa y del protagonista sin cargar la gráfica.
+- **Reflejado en:** `tools/sculta/README.md`

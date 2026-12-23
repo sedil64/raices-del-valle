@@ -15,3 +15,8 @@ func _ready() -> void:
 
 func interactuar(quien: Node) -> void:
 	usado.emit(quien)
+
+
+## Texto de la indicación ("E: ..."). Se puede sobrescribir para que cambie según la situación.
+func texto_actual() -> String:
+	return texto

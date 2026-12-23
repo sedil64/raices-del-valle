@@ -1,0 +1,6 @@
+# Zanahoria de sol madura: hombro naranja asomando y hojas finas -> assets/cultivos/zanahoria_sol.glb
+raiz = cone(0.02, 0.1, 0.24, segs=8, at=(0, 0, 0.04)) | mat("zanahoria", color=(0.98, 0.55, 0.15), roughness=0.6) | flat()
+copa = cyl(0.1, 0.03, segs=8, at=(0, 0, 0.17)) | mat("zanahoria_top", color=(1.0, 0.72, 0.25), roughness=0.6, emissive=(0.25, 0.12, 0.0)) | flat()
+_h = [(-40, 0), (-45, 50), (-38, 100), (-48, 150), (-42, 200), (-40, 250), (-46, 300), (-20, 25), (-22, 145), (-18, 265)]
+hojas = union([cone(0.03, 0.004, 0.34, segs=4) | move(0, 0, 0.17) | rot(t, 0, a) | move(0, 0, 0.18) for (t, a) in _h]) | mat("hoja_fina", color=(0.35, 0.68, 0.28), roughness=0.75) | flat()
+puntas = union([icosphere(0.04, subdiv=1) | scale(0.8, 0.8, 1.8) | move(0, 0, 0.3) | rot(t, 0, a) | move(0, 0, 0.18) for (t, a) in _h]) | mat("hoja_luz", color=(0.45, 0.78, 0.35), roughness=0.75) | flat()

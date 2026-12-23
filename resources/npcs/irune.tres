@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="NPCData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/personajes/apariencia_personaje.gd" id="2_ap"]
+
+[sub_resource type="Resource" id="apariencia"]
+script = ExtResource("2_ap")
+nombre = "Irune"
+cuerpo = "b"
+piel = Color(0.97, 0.86, 0.8, 1)
+peinado = &"trenzas"
+pelo = Color(0.85, 0.83, 0.8, 1)
+ojos = Color(0.54, 0.37, 0.75, 1)
+ropa = &"chaleco"
+ropa1 = Color(0.86, 0.91, 0.84, 1)
+ropa2 = Color(0.36, 0.5, 0.42, 1)
+calzado = Color(0.4, 0.3, 0.22, 1)
+accesorios = Array[StringName]([&"flor"])
+
+[resource]
+script = ExtResource("1_npc")
+nombre = "Irune"
+oficio = "Sanadora"
+apariencia = SubResource("apariencia")
+escala = 0.97
+horario = Dictionary[int, String]({
+7: "Huerto",
+12: "Fuente",
+14: "Estanque",
+17: "Huerto",
+20: "PuertaSanadora"
+})
+frases_lugar = Dictionary[String, String]({
+"Huerto": "Estas hierbas no curan solas: hay que hablarles un poco. Sí, en serio.",
+"Fuente": "El Numen de la fuente no está muerto. Duerme. Se nota en la piedra: está tibia.",
+"Estanque": "El agua del estanque es la última que quedó limpia. Vengo a darle las gracias."
+})
+frases = Array[String](["Si te quedas sin energía, vete a dormir. No hay jarabe que sustituya una buena noche.", "Cada cosecha que recoges despierta un poquito la tierra. ¿No lo has notado?", "Tu abuela era la guardiana del valle. No hace falta que lo seas tú... pero el valle ya te mira."])

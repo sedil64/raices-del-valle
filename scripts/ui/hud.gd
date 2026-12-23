@@ -21,15 +21,36 @@ func _ready() -> void:
 	_dia = _label(Vector2(20, 16), 22)
 	_hora = _label(Vector2(20, 46), 20)
 	_oro = _label(Vector2(20, 74), 16)
-	_mensaje = _label(Vector2(20, 560), 18)
-	_indicacion = _label(Vector2(560, 520), 18)
+	_mensaje = _label(Vector2.ZERO, 18)
+	_anclar(_mensaje, Control.PRESET_BOTTOM_LEFT, Vector2(20, -160))
+	_indicacion = _label(Vector2.ZERO, 18)
+	_anclar(_indicacion, Control.PRESET_CENTER_BOTTOM, Vector2(0, -200))
+	_indicacion.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var ayuda := _label(Vector2(20, 100), 13)
 	ayuda.modulate = Color(1, 1, 1, 0.7)
-	ayuda.text = "WASD mover · Shift correr · Clic/J usar · E interactuar · 1-9 / rueda objeto · Tab mochila · Q/R cámara · N dormir (debug)"
+	ayuda.text = "WASD mover · Shift correr · Clic/J usar · E interactuar · 1-9 / rueda objeto · Tab mochila · Q/R cámara · F11 pantalla completa · Esc pausa"
+	if OS.is_debug_build():
+		ayuda.text += " · N dormir (debug)"
 	_crear_energia()
+	# La pausa va antes que la mochila y la tienda: así Esc les llega primero a ellas cuando están abiertas.
+	# Va en su propia capa para dibujarse encima de todo el HUD.
+	var capa_pausa := CanvasLayer.new()
+	capa_pausa.name = "CapaPausa"
+	capa_pausa.layer = layer + 1
+	add_child(capa_pausa)
+	var pausa: Control = preload("res://scripts/ui/menu_pausa.gd").new()
+	pausa.name = "MenuPausa"
+	capa_pausa.add_child(pausa)
 	var inventario_ui: Control = preload("res://scripts/ui/inventario_ui.gd").new()
 	inventario_ui.name = "InventarioUI"
 	add_child(inventario_ui)
+	# Después de la mochila para recibir antes las teclas (Esc/Tab) cuando está abierta.
+	var tienda_ui: Control = preload("res://scripts/ui/tienda_ui.gd").new()
+	tienda_ui.name = "TiendaUI"
+	add_child(tienda_ui)
+	var dialogo_ui: Control = preload("res://scripts/ui/dialogo_ui.gd").new()
+	dialogo_ui.name = "DialogoUI"
+	add_child(dialogo_ui)
 	_crear_dialogo()
 	_crear_fundido()
 
@@ -37,6 +58,7 @@ func _ready() -> void:
 	EventBus.indicacion.connect(func(t: String): _indicacion.text = t)
 	EventBus.cultivo_cosechado.connect(func(c: CropData): mostrar_mensaje("+1 %s (%d G)" % [c.nombre, c.precio_venta]))
 	TimeManager.nuevo_dia.connect(func(_d: int): _actualizar_dia())
+	SaveManager.partida_cargada.connect(_actualizar_dia)
 	TimeManager.minuto_cambiado.connect(_on_minuto)
 	EstadoJugador.energia_cambiada.connect(_on_energia)
 	EstadoJugador.oro_cambiado.connect(func(o: int): _oro.text = "%d G" % o)
@@ -121,8 +143,8 @@ func _on_energia(actual: float, maxima: float) -> void:
 
 func _crear_energia() -> void:
 	var caja := VBoxContainer.new()
-	caja.position = Vector2(1180, 470)
 	add_child(caja)
+	_anclar(caja, Control.PRESET_BOTTOM_RIGHT, Vector2(-74, -30))
 	_energia = ProgressBar.new()
 	_energia.fill_mode = ProgressBar.FILL_BOTTOM_TO_TOP
 	_energia.show_percentage = false
@@ -146,7 +168,6 @@ func _crear_energia() -> void:
 
 func _crear_dialogo() -> void:
 	_dialogo = PanelContainer.new()
-	_dialogo.position = Vector2(440, 280)
 	_dialogo.custom_minimum_size = Vector2(400, 0)
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = Color(0.12, 0.1, 0.08, 0.9)
@@ -161,6 +182,7 @@ func _crear_dialogo() -> void:
 	_dialogo.add_child(_dialogo_texto)
 	_dialogo.visible = false
 	add_child(_dialogo)
+	_anclar(_dialogo, Control.PRESET_CENTER, Vector2.ZERO)
 
 
 func _crear_fundido() -> void:
@@ -176,6 +198,28 @@ func _crear_fundido() -> void:
 	_titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_titulo.add_theme_font_size_override("font_size", 34)
 	_fundido.add_child(_titulo)
+
+
+## Ancla un control a un borde o esquina para que no se descoloque con otras proporciones de pantalla.
+## `desplazamiento` mueve el control desde ese punto de anclaje.
+func _anclar(c: Control, preset: Control.LayoutPreset, desplazamiento: Vector2) -> void:
+	c.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE)
+	match preset:
+		Control.PRESET_BOTTOM_RIGHT:
+			c.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		Control.PRESET_BOTTOM_LEFT:
+			c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		Control.PRESET_CENTER_BOTTOM:
+			c.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			c.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		Control.PRESET_CENTER:
+			c.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			c.grow_vertical = Control.GROW_DIRECTION_BOTH
+	c.offset_left += desplazamiento.x
+	c.offset_right += desplazamiento.x
+	c.offset_top += desplazamiento.y
+	c.offset_bottom += desplazamiento.y
 
 
 func _label(pos: Vector2, tam: int) -> Label:

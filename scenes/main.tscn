@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/farm/farm_grid.gd" id="2_granja"]
@@ -9,6 +9,11 @@
 [ext_resource type="Script" path="res://scripts/world/dia_noche.gd" id="7_dianoche"]
 [ext_resource type="Script" path="res://scripts/world/gestor_dia.gd" id="8_gestor"]
 [ext_resource type="Script" path="res://scripts/world/interactuable.gd" id="9_inter"]
+[ext_resource type="Script" path="res://scripts/world/caja_envio.gd" id="10_caja"]
+[ext_resource type="Script" path="res://scripts/world/tienda.gd" id="11_tienda"]
+[ext_resource type="PackedScene" path="res://scenes/zonas/pueblo.tscn" id="12_pueblo"]
+[ext_resource type="Script" path="res://scripts/world/portal_zona.gd" id="13_portal"]
+[ext_resource type="Script" path="res://scripts/world/gestor_zonas.gd" id="14_zonas"]
 
 [sub_resource type="ProceduralSkyMaterial" id="cielo_mat"]
 sky_top_color = Color(0.42, 0.62, 0.88, 1)
@@ -29,7 +34,7 @@ tonemap_exposure = 0.9
 ssao_enabled = true
 
 [sub_resource type="PlaneMesh" id="malla_suelo"]
-size = Vector2(40, 40)
+size = Vector2(110, 110)
 
 [sub_resource type="StandardMaterial3D" id="mat_suelo"]
 albedo_color = Color(0.36, 0.55, 0.24, 1)
@@ -40,6 +45,9 @@ size = Vector3(40, 1, 40)
 
 [sub_resource type="BoxShape3D" id="forma_borde"]
 size = Vector3(40, 3, 1)
+
+[sub_resource type="BoxShape3D" id="forma_portal"]
+size = Vector3(1.2, 2, 3.4)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -102,17 +110,51 @@ script = ExtResource("9_inter")
 texto = "Entrar a casa y dormir"
 radio = 1.5
 
+[node name="CajaEnvio" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -5.2)
+script = ExtResource("10_caja")
+texto = "Caja de envío"
+radio = 1.3
+
+[node name="Tienda" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -1.5)
+script = ExtResource("11_tienda")
+texto = "Comprar semillas"
+radio = 1.5
+
 [node name="PuntoDespertar" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.6)
+
+[node name="Pueblo" parent="." instance=ExtResource("12_pueblo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 0)
+
+[node name="LlegadaGranja" type="Marker3D" parent="." groups=["llegada"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.5, 0, 4)
+
+[node name="PortalPueblo" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18.9, 0, 4)
+script = ExtResource("13_portal")
+destino = &"LlegadaPueblo"
+titulo = "Pueblo de Ilwen"
+
+[node name="Colision" type="CollisionShape3D" parent="PortalPueblo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("forma_portal")
+
+[node name="GestorZonas" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud")]
+script = ExtResource("14_zonas")
+jugador = NodePath("../Player")
+hud = NodePath("../HUD")
 
 [node name="DiaNoche" type="Node" parent="." node_paths=PackedStringArray("sol", "entorno")]
 script = ExtResource("7_dianoche")
 sol = NodePath("../Sol")
 entorno = NodePath("../Entorno")
 
-[node name="GestorDia" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud", "cama", "punto_despertar")]
+[node name="GestorDia" type="Node" parent="." node_paths=PackedStringArray("jugador", "hud", "cama", "caja_envio", "punto_despertar")]
 script = ExtResource("8_gestor")
 jugador = NodePath("../Player")
 hud = NodePath("../HUD")
 cama = NodePath("../Cama")
+caja_envio = NodePath("../CajaEnvio")
 punto_despertar = NodePath("../PuntoDespertar")

@@ -1,0 +1,3 @@
+# Tramo de valla de 1 m a lo largo de x, con el poste en el origen -> assets/entorno/valla.glb
+poste = union([box(0.12, 0.12, 0.8, at=(0, 0, 0.4)), box(0.14, 0.14, 0.05, at=(0, 0, 0.82)) | rot(0, 0, 45)]) | mat("madera_valla", color=(0.55, 0.4, 0.25), roughness=0.9)
+travesanos = union([box(1.0, 0.05, 0.1, at=(0.5, 0.0, z)) for z in [0.3, 0.6]]) | mat("madera_valla2", color=(0.63, 0.47, 0.3), roughness=0.9)

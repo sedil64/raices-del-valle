@@ -30,6 +30,7 @@ func _process(delta: float) -> bool:
 			_probar_energia()
 			_probar_guardado()
 			_probar_inventario()
+			_probar_economia()
 			_empezar_desmayo()
 			_fase = 1
 		1:
@@ -55,6 +56,8 @@ func _empezar_desmayo() -> void:
 	ej.cambiar_oro(1000 - ej.oro)
 	ej.gastar(500.0)
 	main.get_node("Player").global_position = Vector3(4, 0, 4)
+	# Lo que esté en la caja se cobra igual aunque te desmayes (después de la multa).
+	main.get_node("CajaEnvio").contenido = [{"id": &"nabo_lunar", "cantidad": 2}]
 	_antes = {"dia": tm.dia_total}
 	tm.minutos = 26 * 60 - 10
 	tm.pausado = false
@@ -70,7 +73,8 @@ func _comprobar_desmayo() -> void:
 	_check(not main.get_node("GestorDia")._durmiendo, "la secuencia termina")
 	_check(tm.dia_total == _antes.dia + 1 and tm.texto_hora() == "06:00", "despierta al día siguiente a las 06:00")
 	_check(is_equal_approx(ej.energia, ej.energia_max * 0.5), "con la mitad de energía")
-	_check(ej.oro == 900, "pierde el 10 %% del oro (1000 -> %d)" % ej.oro)
+	_check(ej.oro == 900 + 70, "pierde el 10 %% del oro y cobra la caja (1000 -> 900 + 70 = %d)" % ej.oro)
+	_check(main.get_node("CajaEnvio").contenido.is_empty(), "la caja queda vacía")
 	_check(jugador.global_position.distance_to(punto.global_position) < 0.1, "aparece en casa")
 	_check(not tm.pausado and not jugador.bloqueado, "el reloj y el jugador se desbloquean")
 	_check(root.get_node("SaveManager").existe(), "guarda la partida al dormir")
@@ -181,6 +185,56 @@ func _probar_inventario() -> void:
 	sm.cargar()
 	_check(inv.item_en(1).id == &"azada" and inv.cantidad_en(2) == 14 and inv.contar(&"nabo_lunar") == 3, "la mochila se guarda y se carga")
 	_check(inv.seleccionada == 2, "recuerda la casilla seleccionada")
+
+
+func _probar_economia() -> void:
+	print("Caja de envío y tienda")
+	var inv: Node = root.get_node("Inventario")
+	var ej: Node = root.get_node("EstadoJugador")
+	var sm: Node = root.get_node("SaveManager")
+	var caja = main.get_node("CajaEnvio")
+	var tienda = main.get_node("Tienda")
+	inv.nueva_partida()
+	caja.contenido.clear()
+	# Caja de envío
+	inv.agregar(&"nabo_lunar", 5)
+	var i_nabo := -1
+	for i in inv.casillas.size():
+		if inv.casillas[i] and inv.casillas[i].id == &"nabo_lunar":
+			i_nabo = i
+	_check(caja.meter(0) == 0 and inv.contar(&"azada") == 1, "las herramientas no se pueden vender")
+	_check(caja.meter(i_nabo) == 5 and inv.contar(&"nabo_lunar") == 0, "mete la pila entera en la caja")
+	_check(caja.valor() == 5 * 35, "calcula lo que vale (5 × 35 G)")
+	inv.agregar(&"nabo_lunar", 2)
+	caja.meter(i_nabo)
+	_check(caja.contenido.size() == 1 and caja.contenido[0].cantidad == 7, "junta la misma cosa seguida")
+	inv.seleccionar(i_nabo)
+	caja.sacar_ultimo()
+	_check(caja.contenido.is_empty() and inv.contar(&"nabo_lunar") == 7, "saca lo último que metiste")
+	caja.meter(i_nabo)
+	sm.guardar()
+	caja.contenido.clear()
+	sm.cargar()
+	_check(caja.valor() == 7 * 35, "el contenido de la caja se guarda")
+	ej.cambiar_oro(100 - ej.oro)
+	_check(caja.liquidar() == 245 and ej.oro == 345 and caja.contenido.is_empty(), "al liquidar paga y se vacía")
+	# Tienda
+	var tm: Node = root.get_node("TimeManager")
+	tm.minutos = 7 * 60
+	_check(not tienda.esta_abierta(), "a las 7:00 está cerrada")
+	tm.minutos = 10 * 60
+	_check(tienda.esta_abierta(), "a las 10:00 está abierta")
+	_check(tienda.comprar(&"azada", 1) != "", "no vende lo que no tiene precio")
+	_check(tienda.comprar(&"semillas_zanahoria_sol", 5) == "", "compra 5 semillas de zanahoria")
+	_check(ej.oro == 345 - 5 * 35 and inv.contar(&"semillas_zanahoria_sol") == 5, "cobra 175 G y las mete en la mochila")
+	_check(tienda.comprar(&"semillas_fresa_rocio", 5) != "" and ej.oro == 170, "sin oro suficiente no compra ni cobra")
+	_check(inv.item(&"semillas_fresa_rocio").cultivo.etapa_rebrote >= 0, "la fresa rebrota")
+	for id in tienda.catalogo:
+		var it = inv.item(id)
+		_check(it != null and it.precio_compra > 0 and it.icono != null and it.cultivo != null, "%s se vende y tiene icono y cultivo" % id)
+		var cosecha = inv.item(it.cultivo.cosecha)
+		_check(cosecha != null and cosecha.se_puede_vender(), "%s da una cosecha vendible" % id)
+	caja.contenido.clear()
 
 
 func _check(cond: bool, nombre: String) -> void:
